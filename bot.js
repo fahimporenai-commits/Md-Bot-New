@@ -5,9 +5,9 @@ import path from "path";
 
 export default async function initializeTelegramBot(manager) {
   // ── CONFIG ──────────────────────────────────────────────────────────────────
-  const ALLOWED_GROUP_ID = Number(process.env.TG_GROUP_ID) || -1003729697262;
+  const ALLOWED_GROUP_ID = Number(process.env.TG_GROUP_ID) || -1005907449734;
   const GROUP_INVITE_LINK =
-    process.env.TG_GROUP_LINK || "https://t.me/fahim_md_bot1";
+    process.env.TG_GROUP_LINK || "https://t.me/testjs1";
   const WA_CHANNEL_LINK =
     process.env.WA_CHANNEL_LINK ||
     "https://whatsapp.com/channel/0029Vb8z40LLNSaBTaPMKU3E";
@@ -16,7 +16,7 @@ export default async function initializeTelegramBot(manager) {
   const BOT_TOKEN =
     process.env.BOT_TOKEN_TELEGRAM ||
     process.env.BOT_TOKEN ||
-    "8786519922:AAF5yXuLEXZHaJ2sRtwFfrrpam6S3xiNbYs";
+    "9127506808:AAF9nFgdPXKKb6Dx0JXodUG-REEreI-NTF0";
 
   if (!BOT_TOKEN) {
     console.warn("❌ [bot.js] BOT_TOKEN not set — skipping Telegram bot.");
