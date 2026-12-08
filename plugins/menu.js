@@ -3,7 +3,7 @@ import fs from "fs";
 import { fileURLToPath } from "url";
 import path from "path";
 import { Jimp, JimpMime } from "jimp";
-import { db } from "../../lib/client.js";
+import { db } from "../lib/client.js";
 import { Module, getCommands } from "../../lib/plugins.js";
 import { getRandomPhoto } from "../bin/menu_img.js";
 import config from "../../config.js";
