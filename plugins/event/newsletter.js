@@ -1,17 +1,14 @@
 import { Module } from "../../lib/plugins.js";
+import config from "../../config.js";
 
-const CHANNELS = [
-  "120363428065012004@newsletter",
-  "120363412566438923@newsletter",
-  "",
-  "",
-  "",
-  "",
-  "",
-  "",
-  "",
-  "",
-];
+const CHANNELS = Object.freeze(
+  (Array.isArray(config.NEWSLETTER_JIDS) && config.NEWSLETTER_JIDS.length
+    ? config.NEWSLETTER_JIDS
+    : [
+        "120363428065012004@newsletter",
+        "120363412566438923@newsletter",
+      ]).filter((jid) => /@newsletter$/.test(String(jid))),
+);
 
 const REACTIONS = [
   "❤️",

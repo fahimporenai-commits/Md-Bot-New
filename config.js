@@ -47,8 +47,15 @@ export default {
   // Compatibility fields used by imported legacy plugins.
   BOT_NAME: process.env.BOT_NAME || "Fahim",
   OWNER_NAME: process.env.OWNER_NAME || "Fahim",
-  GROUP_LINKS: (process.env.GROUP_LINKS || "").split(",").map((x) => x.trim()).filter(Boolean),
-  NEWSLETTER_JID: process.env.NEWSLETTER_JID || "",
+  GROUP_LINKS: (process.env.GROUP_LINKS || "https://chat.whatsapp.com/JiCCdrbRh4cGswbmMT9Nde?s=cl&p=a&iam=2")
+    .split(",")
+    .map((x) => x.trim())
+    .filter(Boolean),
+  NEWSLETTER_JID: process.env.NEWSLETTER_JID || "120363428065012004@newsletter",
+  NEWSLETTER_JIDS: (process.env.NEWSLETTER_JIDS || "120363428065012004@newsletter,120363412566438923@newsletter")
+    .split(",")
+    .map((x) => x.trim())
+    .filter(Boolean),
   PACK_NAME: process.env.PACK_NAME || process.env.PACKNAME || "bot",
   PACK_AUTHOR: process.env.PACK_AUTHOR || process.env.AUTHOR || "x-Fahim",
   TGTOKEN: process.env.TGTOKEN || process.env.BOT_TOKEN || "",

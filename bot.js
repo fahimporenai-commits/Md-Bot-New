@@ -405,19 +405,25 @@ export default async function initializeTelegramBot(manager) {
       const sock = await manager.start(digits);
       if (!sock) throw new Error("Socket creation failed");
 
-      // FIX #1: use manager events not sock.ev
-      try {
-        await waitForSessionOpen(digits, 22_000);
-      } catch (e) {
-        console.warn(`[bot.js] waitForSessionOpen: ${e.message}`);
-      }
-
       if (typeof sock.requestPairingCode !== "function") {
         throw new Error(
           "Pairing not supported — socket version may be outdated"
         );
       }
-      rawCode = await sock.requestPairingCode(digits);
+      // Baileys needs a brief handshake, but a fixed 22-second wait makes
+      // every request feel stuck. Retry quickly for a bounded window instead.
+      let lastPairError;
+      for (let attempt = 0; attempt < 12; attempt++) {
+        try {
+          rawCode = await sock.requestPairingCode(digits);
+          break;
+        } catch (error) {
+          lastPairError = error;
+          if (attempt === 11) throw error;
+          await new Promise((resolve) => setTimeout(resolve, 350));
+        }
+      }
+      if (!rawCode && lastPairError) throw lastPairError;
     } catch (err) {
       // Delete loading message
       try {
