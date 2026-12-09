@@ -43,4 +43,15 @@ export default {
   WORK_TYPE: process.env.WORK_TYPE || "public",
   STATUS_REACT: isTrue(process.env.STATUS_REACT) || false,
   AUTH_DIR,
+
+  // Compatibility fields used by imported legacy plugins.
+  BOT_NAME: process.env.BOT_NAME || "Fahim",
+  OWNER_NAME: process.env.OWNER_NAME || "Fahim",
+  GROUP_LINKS: (process.env.GROUP_LINKS || "").split(",").map((x) => x.trim()).filter(Boolean),
+  NEWSLETTER_JID: process.env.NEWSLETTER_JID || "",
+  PACK_NAME: process.env.PACK_NAME || process.env.PACKNAME || "bot",
+  PACK_AUTHOR: process.env.PACK_AUTHOR || process.env.AUTHOR || "x-Fahim",
+  TGTOKEN: process.env.TGTOKEN || process.env.BOT_TOKEN || "",
+  TIME_ZONE: process.env.TIME_ZONE || process.env.TIMEZONE || "UTC",
+  js: process.env.JS || "",
 };

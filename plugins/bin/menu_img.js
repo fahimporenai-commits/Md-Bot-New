@@ -1,8 +1,8 @@
 // randomphotolink.js
-import crypto from 'crypto';
+import crypto from "crypto";
 
 const photoLinks = [
-  "https://i.pinimg.com/736x/d6/18/d0/d618d0856d3fdb1f225842524436cc54.jpg",
+  "https://i.postimg.cc/K83Yx2T1/file-00000000dd088207b475b168752e16c9.png",
   "https://i.pinimg.com/736x/e7/99/a1/e799a1441a737d98e15e04f8e63659e7.jpg",
   "https://i.pinimg.com/736x/07/04/33/070433a088eaffc6d949d8efaf905ee7.jpg",
   "https://i.pinimg.com/474x/ef/fb/6e/effb6e1fc55784c4087df4718cd40b35.jpg",
@@ -16,7 +16,7 @@ const photoLinks = [
   "https://i.pinimg.com/736x/ba/15/02/ba15020906ffdf75fd364d5457a587f2.jpg",
   "https://i.pinimg.com/564x/51/54/c7/5154c70c9041ba07781e4d664b371ff3.jpg",
   "https://i.pinimg.com/564x/79/64/e7/7964e79ffd25303300e0ba2adddedca0.jpg",
-  "https://i.pinimg.com/736x/1b/91/80/1b91809196a5195d082069c6bfab449a.jpg"
+  "https://i.pinimg.com/736x/1b/91/80/1b91809196a5195d082069c6bfab449a.jpg",
 ];
 
 // Better randomness using crypto.randomInt (no modulo bias)

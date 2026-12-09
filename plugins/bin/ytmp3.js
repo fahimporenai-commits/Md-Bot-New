@@ -1,4 +1,4 @@
-import axios from "axios"
+import axios from "axios";
 
 const HEADERS = {
   Accept: "application/json",
@@ -27,17 +27,18 @@ async function pollStatus(statusUrl, maxRetries = 40, intervalMs = 2000) {
   for (let i = 0; i < maxRetries; i++) {
     const { data } = await axios.get(statusUrl, { headers: HEADERS });
     if (data.status === "completed" && data.downloadUrl) return data;
-    if (data.status === "error") throw new Error("Conversion failed on server side");
+    if (data.status === "error")
+      throw new Error("Conversion failed on server side");
     await new Promise((r) => setTimeout(r, intervalMs));
   }
   throw new Error("Timeout: Conversion took too long");
 }
 
 /**
- * YouTube URL থেকে MP3 download link বের করে
- * @param {string} rawUrl - YouTube URL বা Video ID
- * @param {string} quality - "64kbps" | "128kbps" | "192kbps" | "256kbps" | "320kbps"
- * @returns {{ title, duration, video_id, downloadUrl }}
+ * Resolve an MP3 download link for a YouTube URL or video ID.
+ * @param {string} rawUrl - YouTube URL or video ID.
+ * @param {string} quality - Requested bitrate: 64, 128, 192, 256, or 320 kbps.
+ * @returns {{ title, duration, video_id, downloadUrl }} Video metadata and download URL.
  */
 async function songdl(rawUrl, quality = "128kbps") {
   const videoId = extractVideoId(rawUrl);
@@ -50,13 +51,14 @@ async function songdl(rawUrl, quality = "128kbps") {
     params: { url: cleanUrl },
     headers: HEADERS,
   });
-  if (dmcaRes.data.blocked) throw new Error(`DMCA blocked: ${dmcaRes.data.message}`);
+  if (dmcaRes.data.blocked)
+    throw new Error(`DMCA blocked: ${dmcaRes.data.message}`);
 
   // Convert request
   const convertRes = await axios.post(
     "https://ytdl.convert1s.com/api/v2/download",
     { url: cleanUrl, output: { type: "audio", format: "mp3", quality } },
-    { headers: HEADERS }
+    { headers: HEADERS },
   );
 
   const { statusUrl, title, duration } = convertRes.data;
@@ -74,4 +76,3 @@ async function songdl(rawUrl, quality = "128kbps") {
 }
 
 export { songdl };
-

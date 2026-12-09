@@ -1,6 +1,6 @@
 import crypto from "crypto";
 
-export const WELCOME_TEXTS = [
+export const WELCOME_TEXTS_en = [
   "🫀⃝⃪⃔⃕🫵🏻 &mention 🥺❤️🌸\n" +
     "*𓂋⃝⃟⃟⃝⃪⃔ Welcome to!*  &name\n" +
     "                 *❛❛ Feelings never change 🦋 ❜❜*\n" +
@@ -176,7 +176,7 @@ export const WELCOME_TEXTS = [
     "*Members:> &size 🫵🎀* &pp",
 ];
 
-export const GOODBYE_TEXTS = [
+export const GOODBYE_TEXTS_en = [
   "🥺💔 &mention 🫀\n" +
     "*𓂋⃝⃟⃟⃝⃪⃔ Goodbye from!*  &name\n" +
     "                 *❛❛ Some goodbyes are silent, but feelings remain loud ❜❜*\n" +
@@ -338,6 +338,221 @@ export const GOODBYE_TEXTS = [
     "            *We will remember your presence with gratitude 🫶*\n" +
     "                       *Farewell and be happy always 🤍*\n" +
     "*Members:> &size 🫵🎀* &pp",
+];
+
+export const WELCOME_TEXTS_bn = [
+  "🫀⃝⃪⃔⃕🫵🏻 &mention 🥺❤️🌸\n" +
+    "*𓂋⃝⃟⃟⃝⃪⃔ WELCOME TO OUR CHAOS! 🌚💞*\n" +
+    "_তুমি ভাবছো একটা group join করেছো..._\n" +
+    "*আসলে তুমি একটা আস্ত পাগলখানায় entry নিয়েছো 😭🔪😂*\n" +
+    "━━━━━━━━━━━━━━\n" +
+    "🌸 *এখানে কী পাওয়া যায়?*\n" +
+    "🎧 গান\n" +
+    "😂 Meme & হাসাহাসি\n" +
+    "🦚 Truth & Dare\n" +
+    "🌙 রাত জেগে আজাইরা আড্ডা\n" +
+    "🔥 আর অবশ্যই... একটু drama 😌\n" +
+    "━━━━━━━━━━━━━━\n" +
+    "*তুমি এখন শুধু member না,*\n" +
+    "_তুমি আমাদের daily chaos-এর official অংশ_ 🫵🥹💘\n" +
+    "`Seen করে পালিয়ে গেলে কিন্তু জনগণ মেনে নেবে না 😭`\n" +
+    "*Stay active & enjoy the madness! 🦋🌸*\n" +
+    "~আর হ্যাঁ, এখন আর পালানোর option নেই~ 🤣\n" +
+    "*Members:* `&size` 🫵🎀\n" +
+    "&pp",
+
+  "🌷⃝⃕⃔🫵🏻 &mention 💖✨\n" +
+    "*𓂋⃝⃟⃟⃝⃪⃔ NEW MEMBER DETECTED 🚨😂*\n" +
+    "_System successfully added a new human..._\n" +
+    "*কিন্তু human নাকি future headache, সেটা এখনো জানা যায়নি 🌚*\n" +
+    "━━━━━━━━━━━━━━\n" +
+    "💗 *Relax... এখানে সবাই প্রথমে normal থাকে,*\n" +
+    "_তারপর group-এর সাথে থাকতে থাকতে আসল রূপ বের হয়_ 😭🤣\n" +
+    "🎶 গান হবে\n" +
+    "🌙 Late night talk হবে\n" +
+    "😂 Memes চলবে\n" +
+    "🫶 Friendship হবে\n" +
+    "🔪 আর মাঝে মাঝে roast-ও হবে\n" +
+    "━━━━━━━━━━━━━━\n" +
+    "*তাই চুপচাপ বসে থেকো না,*\n" +
+    "`Hi` বলে শুরু করো... বাকিটা জনগণ সামলে নেবে 😌🤌\n" +
+    "*Welcome to the family! 💞🌸*\n" +
+    "*Members:* `&size` 🎀\n" +
+    "&pp",
+
+  "🦋⃝⃕⃔ &mention 🫵🏻🥹💙\n" +
+    "*𓂋⃝⃟⃟⃝⃪⃔ CONGRATULATIONS! 🎉🌚*\n" +
+    "_তুমি officially আমাদের group-এ ফেঁসে গেছো!_\n" +
+    "*একবার join = unlimited entertainment 😭😂*\n" +
+    "━━━━━━━━━━━━━━\n" +
+    "📖 *নতুন মানুষ, নতুন গল্প,*\n" +
+    "🌸 নতুন friendship,\n" +
+    "🤣 নতুন meme,\n" +
+    "🌙 নতুন late-night memories...\n" +
+    "━━━━━━━━━━━━━━\n" +
+    "`এখানে কেউ বেশি innocent হলে সন্দেহ করা হয় 😌🔍`\n" +
+    "*তাই নিজের original version নিয়েই আসো,*\n" +
+    "_কারণ এখানে fake personality বেশিদিন টিকে না_ 😭🤌\n" +
+    "*Enjoy the vibe, make memories & don't disappear! 💘*\n" +
+    "~Ghost করলে কিন্তু notification দিয়ে খুঁজে বের করব~ 👻😂\n" +
+    "*Members:* `&size` 🫵🎀\n" +
+    "&pp",
+
+  "💐⃝⃕⃔🫵🏻 &mention 😭💖\n" +
+    "*𓂋⃝⃟⃟⃝⃪⃔ SWAGATAM, নতুন মানুষ! 🌸✨*\n" +
+    "_আজকে তোমাকে ফুল দিয়ে welcome করছি..._\n" +
+    "*কয়েকদিন পর হয়তো roast করব 😭🔪*\n" +
+    "━━━━━━━━━━━━━━\n" +
+    "🫶 *এই group-এর rule খুব simple:*\n" +
+    "_হাসো, কথা বলো, active থাকো,_\n" +
+    "*আর অযথা serious হয়ে বসে থেকো না 🌚😂*\n" +
+    "🎧 রাতের গান\n" +
+    "💬 Random conversation\n" +
+    "🎭 Truth & Dare\n" +
+    "🤣 Non-stop trolling\n" +
+    "❤️ আর কিছু genuine friendship\n" +
+    "━━━━━━━━━━━━━━\n" +
+    "*তোমার জন্য একটা virtual seat already ready 🪑🥹*\n" +
+    "`এখন শুধু বসে পড়ো আর vibe শুরু করো!`\n" +
+    "*Once again, Welcome! 💞🦋*\n" +
+    "*Members:* `&size` 🎀\n" +
+    "&pp",
+
+  "🌙⃝⃕⃔ &mention 🫶💗\n" +
+    "*𓂋⃝⃟⃟⃝⃪⃔ WELCOME, MAIN CHARACTER! 🎭✨*\n" +
+    "_তোমার story-র নতুন chapter আজ থেকেই শুরু 📖🌸_\n" +
+    "*কিন্তু সাবধান... এখানে side character-রাই অনেক সময় বেশি dangerous হয় 🌚🤣*\n" +
+    "━━━━━━━━━━━━━━\n" +
+    "💫 *তোমার mission:*\n" +
+    "🫶 নতুন বন্ধু বানানো\n" +
+    "😂 বেশি হাসা\n" +
+    "🎧 গান শোনা\n" +
+    "🌙 রাত জাগা\n" +
+    "🤌 আর মাঝে মাঝে অন্যদের জ্বালানো\n" +
+    "━━━━━━━━━━━━━━\n" +
+    "*এই group শুধু chat করার জায়গা না,*\n" +
+    "_এখানে random moments-ই পরে favourite memories হয়ে যায়_ 💙🦋\n" +
+    "`তাই silent reader হয়ে বসে থেকো না 😭`\n" +
+    "*Come, vibe with us! 💞🌺*\n" +
+    "*Members:* `&size` 🫵🎀\n" +
+    "&pp",
+
+  "🍒⃝⃕⃔🫵🏻 &mention 💕🌚\n" +
+    "*𓂋⃝⃟⃟⃝⃪⃔ ERROR 404: NORMAL PERSON NOT FOUND 🤖😂*\n" +
+    "_তুমি join করেছো... এখন আমরাও চিন্তায় আছি_ 😭\n" +
+    "*আরেকজন member না, আরেকজন potential problem পাওয়া গেছে 🌚🔪*\n" +
+    "━━━━━━━━━━━━━━\n" +
+    "😂 *এখানে হাসা mandatory*\n" +
+    "🎧 *গান শোনা encouraged*\n" +
+    "🌙 *রাত জাগা highly recommended*\n" +
+    "🔥 *Drama completely unavoidable*\n" +
+    "━━━━━━━━━━━━━━\n" +
+    "`তুমি যতদিন থাকবে, ততদিন আমাদের stories বাড়বে 📖💗`\n" +
+    "*তাই active থেকো, কথা বলো আর নিজের legendary moments তৈরি করো 😌✨*\n" +
+    "~আর ২ দিন পর group leave করে আবার add হতে আসবে না~ 😭🤣\n" +
+    "*Welcome to the madness! 🫶🌸*\n" +
+    "*Members:* `&size` 🎀\n" +
+    "&pp",
+];
+
+export const GOODBYE_TEXTS_bn = [
+  "🥺💔 &mention 🫵🏻\n" +
+    "*𓂋⃝⃟⃟⃝⃪⃔ OI BHAI, পালাচ্ছো নাকি? 🚨😭*\n" +
+    "_এত তাড়াতাড়ি বিদায় নেওয়ার কী দরকার ছিল রে গাধা? 🌚🔪_\n" +
+    "━━━━━━━━━━━━━━\n" +
+    "*তুমি চলে গেলে group-এর একটা member কমে গেল,*\n" +
+    "_কিন্তু আমাদের শান্তি যে বাড়বে, তার কোনো guarantee নেই 😂💔_\n" +
+    "*তোমার আজাইরা কথা, random message আর annoying presence...*\n" +
+    "🥹 এগুলো হয়তো আর সহ্য করতে হবে না।\n" +
+    "━━━━━━━━━━━━━━\n" +
+    "`কিন্তু সত্যি বলতে... একটু miss করব তোকে 🥲❤️‍🩹`\n" +
+    "*যেখানে থাকিস ভালো থাকিস,*\n" +
+    "_আর বেশি পাকা হয়ে আবার group-এ ফিরে আসিস না_ 😭🤌\n" +
+    "~Goodbye, idiot~ 🫵😂\n" +
+    "*Current Members:* `&size` 💔\n" +
+    "&pp",
+
+  "💔🌚 &mention 🫵🏻\n" +
+    "*𓂋⃝⃟⃟⃝⃪⃔ BREAKING NEWS 🚨😂*\n" +
+    "*একজন সন্দেহভাজন member group থেকে পালিয়ে গেছে!* 🏃‍♂️💨\n" +
+    "_শেষবার তাকে দেখা গিয়েছিল group-এ বসে আজাইরা কথা বলতে 😭_\n" +
+    "━━━━━━━━━━━━━━\n" +
+    "*তুই ভাবছিস বের হয়ে বেঁচে গেলি?* 😌\n" +
+    "`ভুল ভাবছিস বাপু... memories কিন্তু পিছনে আসবে 🌚😂`\n" +
+    "*তোর roast, তোর drama, তোর random উপস্থিতি—সবই মনে পড়বে 🥹💔*\n" +
+    "━━━━━━━━━━━━━━\n" +
+    "_যাই হোক, ভালো থাকিস শালা,_\n" +
+    "*জীবনে সফল হোস, টাকা কামাস, আর মাঝে মাঝে আমাদের কথা মনে করিস 😭💸❤️*\n" +
+    "~আর ফিরে এসে 'Hi guys' দিলে block খাবি~ 🤣🔪\n" +
+    "*Current Members:* `&size` 🫵🎀\n" +
+    "&pp",
+
+  "🥀💔 &mention 😭🫵🏻\n" +
+    "*𓂋⃝⃟⃟⃝⃪⃔ MISSION ABORTED... MEMBER LEFT 💀*\n" +
+    "_ভাই/বোন, group ছাড়ার এত শখ ছিল? 😭_\n" +
+    "*আমরা কি তোকে rent চেয়েছিলাম নাকি? 🌚😂*\n" +
+    "━━━━━━━━━━━━━━\n" +
+    "*তুই চলে গেলি,*\n" +
+    "_কিন্তু তোর message, তোর nonsense আর তোর পাগলামি রেখে গেলি_ 🥲💔\n" +
+    "*এখন থেকে কে আমাদের মাথা খাবে?* 😭🤌\n" +
+    "━━━━━━━━━━━━━━\n" +
+    "`যাই হোক, জীবনটা সুন্দর করে কাটাস ❤️‍🩹`\n" +
+    "*ভালো থাকিস, সুস্থ থাকিস,*\n" +
+    "_আর কাউকে আমাদের মতো জ্বালাস না, বেচারা বাঁচবে না_ 🤣🔪\n" +
+    "*Goodbye, পাগল! 🫶🌸*\n" +
+    "~তবে সত্যি করে বল, কেন গেলি? 😭~\n" +
+    "*Current Members:* `&size` 💔\n" +
+    "&pp",
+
+  "🌹⃝⃔ &mention 🥺💔\n" +
+    "*𓂋⃝⃟⃟⃝⃪⃔ ONE LESS PROBLEM IN THE GROUP 😭🎉*\n" +
+    "_অবশেষে একজন nuisance নিজে থেকেই বিদায় নিলো 🌚😂_\n" +
+    "━━━━━━━━━━━━━━\n" +
+    "*তোর presence ছিল headache,*\n" +
+    "_কিন্তু তুই না থাকলে group-টা আবার অদ্ভুত quiet লাগে 🥹💔_\n" +
+    "*এটাই হলো friendship-এর আসল curse 😭🤌*\n" +
+    "━━━━━━━━━━━━━━\n" +
+    "`তুই চলে গেলেও তোর নামের সাথে জড়িয়ে থাকা memories থাকবে 💗`\n" +
+    "*তাই ভালো থাকিস রে শালা,*\n    " +
+    "_জীবনে অনেক দূর যাস আর আমাদের ভুলে যাস না_ 🫶🌸\n" +
+    "~আর যদি ভুলেও যাস, আমরাও তোকে ভুলব না... কারণ screenshot আছে~ 📸🤣\n" +
+    "*Goodbye, legend! 👑💔*\n" +
+    "*Current Members:* `&size` 🎀\n" +
+    "&pp",
+
+  "🫀💔 &mention 🫵🏻🥹\n" +
+    "*𓂋⃝⃟⃟⃝⃪⃔ ADIOS, BHAI! 👋😂*\n" +
+    "_তুই চলে গেলি... group-এর GDP একটু কমে গেল 😭💸_\n" +
+    "*কিন্তু চিন্তা করিস না, আমরা বেঁচে আছি 🌚*\n" +
+    "━━━━━━━━━━━━━━\n" +
+    "*তোর সাথে কত হাসাহাসি, কত ঝগড়া, কত বাজে কথা...*\n" +
+    "_সব এখন memories হয়ে গেল 🥹❤️‍🩹_\n" +
+    "*সত্যি বলতে তুই একটা বিরক্তিকর পাগল ছিলি,*\n" +
+    "_কিন্তু নিজের পাগল ছিলি_ 😭🫶\n" +
+    "━━━━━━━━━━━━━━\n" +
+    "`যেখানে থাকিস, ভালো থাকিস ❤️`\n" +
+    "*নিজের খেয়াল রাখিস আর life-এ বড় কিছু করিস,*\n    " +
+    "_যাতে একদিন আমরা বলতে পারি—এই গাধাটাকে আমরা চিনতাম_ 😭🤣\n" +
+    "~Farewell, idiot~ 🥀😂\n" +
+    "*Current Members:* `&size` 💔\n" +
+    "&pp",
+
+  "😂💔 &mention 🫵🏻\n" +
+    "*𓂋⃝⃟⃟⃝⃪⃔ SYSTEM ALERT 🚨*\n" +
+    "*User has successfully escaped the group! 🏃‍♂️💨*\n" +
+    "_Reason: জানা যায়নি... সম্ভবত বুদ্ধি একটু বেশি হয়ে গেছে_ 🌚🤣\n" +
+    "━━━━━━━━━━━━━━\n" +
+    "*তুই ভাবলি group leave করলেই সব শেষ?* 😌\n" +
+    "`ভাই, internet-এ memory বলে একটা জিনিস আছে 😭📸`\n" +
+    "*তোর পুরোনো কাণ্ডকারখানা আমাদের database-এ নিরাপদে সংরক্ষিত আছে* 💀😂\n" +
+    "━━━━━━━━━━━━━━\n" +
+    "_মজা aside,_\n" +
+    "*তুই ভালো থাকিস, নিজের স্বপ্নগুলো পূরণ করিস আর হাসিখুশি থাকিস ❤️‍🩹🌸*\n" +
+    "*আমাদের পক্ষ থেকে শেষ কথা—*\n" +
+    "`ভালো থাকিস শালা, আর বেশি ভাব নিস না 😭🤌`\n" +
+    "~Goodbye & see you somewhere again! 🥹💞~\n" +
+    "*Current Members:* `&size` 🫵🎀\n" +
+    "&pp",
 ];
 
 export function pickRandom(arr) {
