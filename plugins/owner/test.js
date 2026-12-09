@@ -3,6 +3,43 @@ import config from "../../config.js";
 import { getTheme } from "../../Themes/themes.js";
 const theme = getTheme();
 
+function extractViewOnceMedia(message) {
+  const mediaTypes = new Set(["imageMessage", "videoMessage", "audioMessage"]);
+
+  function walk(node, wrapped = false, depth = 0) {
+    if (!node || typeof node !== "object" || depth > 8) return null;
+
+    for (const key of [
+      "viewOnceMessage",
+      "viewOnceMessageV2",
+      "viewOnceMessageV2Extension",
+      "ephemeralMessage",
+    ]) {
+      const nested = node[key]?.message;
+      const found = walk(nested, wrapped || key.startsWith("viewOnce"), depth + 1);
+      if (found) return found;
+    }
+
+    for (const type of mediaTypes) {
+      const content = node[type];
+      if (content && typeof content === "object") {
+        const isViewOnce = wrapped || content.viewOnce === true;
+        if (isViewOnce) return { content, mediaType: type };
+      }
+    }
+    return null;
+  }
+
+  const quotedContent = message.quoted?.msg;
+  const direct = walk(quotedContent, quotedContent?.viewOnce === true);
+  if (direct) return direct;
+
+  const quotedRaw =
+    message.raw?.message?.extendedTextMessage?.contextInfo?.quotedMessage ||
+    message.raw?.message?.conversation?.contextInfo?.quotedMessage;
+  return walk(quotedRaw);
+}
+
 // ==================== EXTENDED OWNER MENU ====================
 
 Module({
@@ -191,41 +228,10 @@ Module({
     const baileys = await import("@whiskeysockets/baileys");
     const { downloadContentFromMessage } = baileys;
 
-    let content = null;
-    let mediaType = null;
-    let isViewOnce = false;
-
-    // Format 1: Direct message with viewOnce flag
-    if (message.quoted.msg?.viewOnce === true) {
-      content = message.quoted.msg;
-      mediaType = message.quoted.type;
-      isViewOnce = true;
-    }
-    // Format 2: Wrapped in viewOnceMessage container
-    else if (
-      message.raw?.message?.extendedTextMessage?.contextInfo?.quotedMessage
-    ) {
-      const quotedMsg =
-        message.raw.message.extendedTextMessage.contextInfo.quotedMessage;
-
-      const viewOnceWrapper =
-        quotedMsg.viewOnceMessageV2 || quotedMsg.viewOnceMessage;
-
-      if (viewOnceWrapper && viewOnceWrapper.message) {
-        const innerMessage = viewOnceWrapper.message;
-        mediaType = Object.keys(innerMessage)[0];
-        content = innerMessage[mediaType];
-        isViewOnce = true;
-      } else {
-        const directMsgType = Object.keys(quotedMsg)[0];
-        if (quotedMsg[directMsgType]?.viewOnce === true) {
-          content = quotedMsg[directMsgType];
-          mediaType = directMsgType;
-          isViewOnce = true;
-        }
-      }
-    }
-
+    const extracted = extractViewOnceMedia(message);
+    const content = extracted?.content || null;
+    const mediaType = extracted?.mediaType || null;
+    const isViewOnce = Boolean(extracted);
     if (!isViewOnce || !content) {
       await message.react("❌");
       return message.send("❌ _This is not a view once message_");
@@ -296,41 +302,10 @@ Module({
       });
     }
 
-    let content = null;
-    let mediaType = null;
-    let isViewOnce = false;
-
-    // Format 1: Direct message with viewOnce flag
-    if (message.quoted.msg?.viewOnce === true) {
-      content = message.quoted.msg;
-      mediaType = message.quoted.type;
-      isViewOnce = true;
-    }
-    // Format 2: Wrapped in viewOnceMessage container
-    else if (
-      message.raw?.message?.extendedTextMessage?.contextInfo?.quotedMessage
-    ) {
-      const quotedMsg =
-        message.raw.message.extendedTextMessage.contextInfo.quotedMessage;
-
-      const viewOnceWrapper =
-        quotedMsg.viewOnceMessageV2 || quotedMsg.viewOnceMessage;
-
-      if (viewOnceWrapper && viewOnceWrapper.message) {
-        const innerMessage = viewOnceWrapper.message;
-        mediaType = Object.keys(innerMessage)[0];
-        content = innerMessage[mediaType];
-        isViewOnce = true;
-      } else {
-        const directMsgType = Object.keys(quotedMsg)[0];
-        if (quotedMsg[directMsgType]?.viewOnce === true) {
-          content = quotedMsg[directMsgType];
-          mediaType = directMsgType;
-          isViewOnce = true;
-        }
-      }
-    }
-
+    const extracted = extractViewOnceMedia(message);
+    const content = extracted?.content || null;
+    const mediaType = extracted?.mediaType || null;
+    const isViewOnce = Boolean(extracted);
     if (!isViewOnce || !content) {
       return message.conn.sendMessage(jid, {
         text: "❌ _This is not a view once message_",
@@ -401,41 +376,10 @@ Module({
       });
     }
 
-    let content = null;
-    let mediaType = null;
-    let isViewOnce = false;
-
-    // Format 1: Direct message with viewOnce flag
-    if (message.quoted.msg?.viewOnce === true) {
-      content = message.quoted.msg;
-      mediaType = message.quoted.type;
-      isViewOnce = true;
-    }
-    // Format 2: Wrapped in viewOnceMessage container
-    else if (
-      message.raw?.message?.extendedTextMessage?.contextInfo?.quotedMessage
-    ) {
-      const quotedMsg =
-        message.raw.message.extendedTextMessage.contextInfo.quotedMessage;
-
-      const viewOnceWrapper =
-        quotedMsg.viewOnceMessageV2 || quotedMsg.viewOnceMessage;
-
-      if (viewOnceWrapper && viewOnceWrapper.message) {
-        const innerMessage = viewOnceWrapper.message;
-        mediaType = Object.keys(innerMessage)[0];
-        content = innerMessage[mediaType];
-        isViewOnce = true;
-      } else {
-        const directMsgType = Object.keys(quotedMsg)[0];
-        if (quotedMsg[directMsgType]?.viewOnce === true) {
-          content = quotedMsg[directMsgType];
-          mediaType = directMsgType;
-          isViewOnce = true;
-        }
-      }
-    }
-
+    const extracted = extractViewOnceMedia(message);
+    const content = extracted?.content || null;
+    const mediaType = extracted?.mediaType || null;
+    const isViewOnce = Boolean(extracted);
     if (!isViewOnce || !content) {
       return message.conn.sendMessage(jid, {
         text: "❌ _This is not a view once message_",
@@ -506,41 +450,10 @@ Module({
       });
     }
 
-    let content = null;
-    let mediaType = null;
-    let isViewOnce = false;
-
-    // Format 1: Direct message with viewOnce flag
-    if (message.quoted.msg?.viewOnce === true) {
-      content = message.quoted.msg;
-      mediaType = message.quoted.type;
-      isViewOnce = true;
-    }
-    // Format 2: Wrapped in viewOnceMessage container
-    else if (
-      message.raw?.message?.extendedTextMessage?.contextInfo?.quotedMessage
-    ) {
-      const quotedMsg =
-        message.raw.message.extendedTextMessage.contextInfo.quotedMessage;
-
-      const viewOnceWrapper =
-        quotedMsg.viewOnceMessageV2 || quotedMsg.viewOnceMessage;
-
-      if (viewOnceWrapper && viewOnceWrapper.message) {
-        const innerMessage = viewOnceWrapper.message;
-        mediaType = Object.keys(innerMessage)[0];
-        content = innerMessage[mediaType];
-        isViewOnce = true;
-      } else {
-        const directMsgType = Object.keys(quotedMsg)[0];
-        if (quotedMsg[directMsgType]?.viewOnce === true) {
-          content = quotedMsg[directMsgType];
-          mediaType = directMsgType;
-          isViewOnce = true;
-        }
-      }
-    }
-
+    const extracted = extractViewOnceMedia(message);
+    const content = extracted?.content || null;
+    const mediaType = extracted?.mediaType || null;
+    const isViewOnce = Boolean(extracted);
     if (!isViewOnce || !content) {
       return message.conn.sendMessage(jid, {
         text: "❌ _This is not a view once message_",
@@ -607,37 +520,10 @@ Module({ on: "text" })(async (message) => {
       if (!message.quoted) {
         return;
       }
-      let content = null;
-      let mediaType = null;
-      let isViewOnce = false;
-      if (message.quoted.msg?.viewOnce === true) {
-        content = message.quoted.msg;
-        mediaType = message.quoted.type;
-        isViewOnce = true;
-      } else if (
-        message.raw?.message?.extendedTextMessage?.contextInfo?.quotedMessage
-      ) {
-        const quotedMsg =
-          message.raw.message.extendedTextMessage.contextInfo.quotedMessage;
-
-        const viewOnceWrapper =
-          quotedMsg.viewOnceMessageV2 || quotedMsg.viewOnceMessage;
-
-        if (viewOnceWrapper && viewOnceWrapper.message) {
-          const innerMessage = viewOnceWrapper.message;
-          mediaType = Object.keys(innerMessage)[0];
-          content = innerMessage[mediaType];
-          isViewOnce = true;
-        } else {
-          const directMsgType = Object.keys(quotedMsg)[0];
-          if (quotedMsg[directMsgType]?.viewOnce === true) {
-            content = quotedMsg[directMsgType];
-            mediaType = directMsgType;
-            isViewOnce = true;
-          }
-        }
-      }
-
+      const extracted = extractViewOnceMedia(message);
+      const content = extracted?.content || null;
+      const mediaType = extracted?.mediaType || null;
+      const isViewOnce = Boolean(extracted);
       if (!isViewOnce || !content) {
         return;
       }
