@@ -5,12 +5,12 @@ import path from "path";
 
 export default async function initializeTelegramBot(manager) {
   // ── CONFIG ──────────────────────────────────────────────────────────────────
-  const ALLOWED_GROUP_ID = Number(process.env.TG_GROUP_ID) || -1005907449734;
+  const ALLOWED_GROUP_ID = Number(process.env.TG_GROUP_ID) || -1003729697262;
   const GROUP_INVITE_LINK =
-    process.env.TG_GROUP_LINK || "https://t.me/testjs1";
+    process.env.TG_GROUP_LINK || "https://t.me/fahim_md_bot1";
   const WA_CHANNEL_LINK =
     process.env.WA_CHANNEL_LINK ||
-    "https://whatsapp.com/channel/0029Vb8z40LLNSaBTaPMKU3E";
+    "https://whatsapp.com/channel/0029VbDLv0h1dAw6SRSiPr30";
   const PAIR_COOLDOWN_MS = 30_000; // 30s between pair attempts per user
 
   const BOT_TOKEN =
