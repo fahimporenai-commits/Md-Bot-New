@@ -675,13 +675,12 @@ Module({
     if (!message.quoted)
       return message.send("❌ Reply to the message or status you want to delete");
 
+    const quoted = message.quoted;
+    const isStatus = Boolean(quoted.key?.isGroupStatus || quoted.isGroupStatus || quoted.remoteJid === "status@broadcast");
     const targetKey = {
-      ...(message.quoted.key || {}),
-      remoteJid:
-        message.quoted.key?.remoteJid ||
-        message.quoted.remoteJid ||
-        (message.quoted.key?.isGroupStatus ? "status@broadcast" : message.from),
-      id: message.quoted.key?.id || message.quoted.id,
+      ...(quoted.key || {}),
+      remoteJid: isStatus ? "status@broadcast" : (quoted.key?.remoteJid || quoted.remoteJid || message.from),
+      id: quoted.key?.id || quoted.id,
     };
     if (!targetKey.id || !targetKey.remoteJid) {
       return message.send("❌ The replied message key could not be read");

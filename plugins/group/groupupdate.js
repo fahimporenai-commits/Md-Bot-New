@@ -418,11 +418,15 @@ Module({ on: "group-participants.update" })(async (_msg, event, conn) => {
     }
 
     const groupJid = event.id;
-    const groupName = event.groupName || event.groupMetadata?.subject || "";
+    let metadata = event.groupMetadata || {};
+    if (!metadata.subject || !Array.isArray(metadata.participants)) {
+      try { metadata = (await conn.groupMetadata(groupJid)) || metadata; } catch {}
+    }
+    const groupName = event.groupName || metadata.subject || "Our Group";
     const groupSize =
-      typeof event.groupSize === "number"
-        ? event.groupSize
-        : event.groupMetadata?.participants?.length || 0;
+      Number(event.groupSize) > 0
+        ? Number(event.groupSize)
+        : Array.isArray(metadata.participants) ? metadata.participants.length : 0;
     const botNumber = getBotNumber(conn);
     const action = String(event.action).toLowerCase();
     const botJidFull = safeJid(conn?.user?.id);
@@ -431,7 +435,7 @@ Module({ on: "group-participants.update" })(async (_msg, event, conn) => {
 
     const [welcomeConfig, goodbyeConfig] = await Promise.all([
       isWelcome
-        ? db.getAsync(botNumber, `group:${groupJid}:welcome`, null)
+        ? db.getAsync(botNumber, `group:${groupJid}:welcome`, { status: true, lang: DEFAULT_LANG })
         : null,
       isGoodbye
         ? db.getAsync(botNumber, `group:${groupJid}:goodbye`, null)

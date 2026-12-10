@@ -20,14 +20,10 @@ async function makeThumb(logger, sessionId) {
   }
 }
 
-// One-time welcome (only first login)
+// Connection welcome. Use a normal text message because interactive/location
+// relay payloads are rejected by some Baileys/WhatsApp versions.
 Module({ on: "connected", name: "welcome" })(async (ctx) => {
-  const { db, toBool, sessionId, sock, botjid, botNumber, config, logger } =
-    ctx;
-
-  if (toBool(db.get(sessionId, "login", false))) return;
-  db.setHot(sessionId, "login", true);
-
+  const { sessionId, sock, botjid, botNumber, config, logger } = ctx;
   try {
     const prefix = config.prefix || ".";
     const start_msg = [
@@ -36,75 +32,21 @@ Module({ on: "connected", name: "welcome" })(async (ctx) => {
       `*┃💗 𝐏𝐑𝐄𝐅𝐈𝐗        : ${prefix}*`,
       `*┃🛡️ 𝐌𝐎𝐃𝐄        : public*`,
       `*┃✨ 𝐏𝐋𝐀𝐓𝐅𝐎𝐑𝐌    : ${detectPlatformName({ emoji: true })}*`,
-      `*┃🌸 𝐕𝐄𝐑𝐒𝐈𝐎𝐍      : 2.1.3*`,
+      `*┃🌸 𝐕𝐄𝐑𝐒𝐈𝐎𝐍      : 2.1.4*`,
       `*╰━━━━━━━━━━━╯*`,
       ``,
       `*╭━〔🛠️ 𝗧𝗜𝗣𝗦〕━━━✦*`,
-      `*┃✧ 𝐓𝐘𝐏𝐄 .menu 𝐓𝐎 𝐕𝐈𝐄𝐖 𝐀𝐋𝐋*`,
-      `*┃✧ 𝐈𝐍𝐂𝐋𝐔𝐃𝐄𝐒 𝐅𝐔𝐍, 𝐆𝐀𝐌𝐄, 𝐒𝐓𝐘𝐋𝐄*`,
+      `*┃✧ 𝐓𝐘𝐏𝐄 ${prefix}menu 𝐓𝐎 𝐕𝐈𝐄𝐖 𝐀𝐋𝐋*`,
       `*╰━━━━━━━━━━╯*`,
       ``,
       `*╭━〔📞 𝗖𝗢𝗡𝗧𝗔𝗖𝗧〕━✦*`,
       `*┃🌚 𝐒𝐔𝐏𝐏𝐎𝐑𝐓    :* https://t.me/fahim_md_bot1`,
       `*╰━━━━━━━━━━━╯*`,
     ].join("\n");
-
-    const thumb = await makeThumb(logger, sessionId);
-
-    await sock.relayMessage(
-      botjid,
-      {
-        buttonsMessage: {
-          buttons: [
-            {
-              buttonId: ".public",
-              buttonText: { displayText: "❤️‍🩹PUBLIC" },
-              type: 1,
-            },
-            {
-              buttonId: ".private",
-              buttonText: { displayText: "🫣PRIVATE" },
-              type: 1,
-            },
-          ],
-          contentText: start_msg,
-          footerText: "𝐓𝐇𝐀𝐍𝐊𝐒 𝐅𝐎𝐑 ♡𝐅αнιм вσт 𝐂𝐇𝐎𝐎𝐒𝐈𝐍𝐆",
-          contextInfo: {
-            mentionedJid: [],
-            groupMentions: [],
-            statusAttributions: [],
-          },
-          headerType: 6,
-          locationMessage: {
-            degreesLatitude: 0,
-            degreesLongitude: 0,
-            name: `${botNumber} • Connected`,
-            address: `• Type .menu see all command`,
-            jpegThumbnail: thumb,
-          },
-          viewOnce: true,
-        },
-      },
-      {
-        additionalNodes: [
-          {
-            tag: "biz",
-            attrs: {},
-            content: [
-              {
-                tag: "interactive",
-                attrs: { type: "native_flow", v: "1" },
-                content: [
-                  { tag: "native_flow", attrs: { v: "9", name: "mixed" } },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-    );
+    await sock.sendMessage(botjid, { text: start_msg });
+    logger?.info?.({ sessionId }, "[welcome] login message sent");
   } catch (e) {
-    logger.debug({ sessionId }, `Welcome failed: ${e?.message}`);
+    logger?.error?.({ sessionId, error: e?.message }, "[welcome] login message failed");
   }
 });
 

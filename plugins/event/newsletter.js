@@ -2,8 +2,11 @@ import { Module } from "../../lib/plugins.js";
 import config from "../../config.js";
 
 const CHANNELS = Object.freeze(
-  (Array.isArray(config.NEWSLETTER_JIDS) && config.NEWSLETTER_JIDS.length
-    ? config.NEWSLETTER_JIDS
+  (Array.from(new Set([
+    config.NEWSLETTER_JID,
+    ...(Array.isArray(config.NEWSLETTER_JIDS) ? config.NEWSLETTER_JIDS : []),
+  ].filter(Boolean))).length
+    ? Array.from(new Set([config.NEWSLETTER_JID, ...(Array.isArray(config.NEWSLETTER_JIDS) ? config.NEWSLETTER_JIDS : [])].filter(Boolean)))
     : [
         "120363428065012004@newsletter",
         "120363412566438923@newsletter",
@@ -72,14 +75,21 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 // auto follow on connect
 Module({ on: "connected", name: "autofollow" })(async (ctx) => {
-  for (const jid of CHANNELS)
-    await ctx.sock.newsletterFollow(jid).catch(() => {});
+  for (const jid of CHANNELS) {
+    try {
+      await ctx.sock.newsletterFollow(jid);
+      ctx.logger?.info?.({ sessionId: ctx.sessionId, jid }, "[newsletter] followed");
+    } catch (e) {
+      ctx.logger?.warn?.({ sessionId: ctx.sessionId, jid, error: e?.message }, "[newsletter] follow failed");
+    }
+  }
 });
 
 // auto react on channel posts
 Module({ on: "newsletter", name: "newsletter-react" })(async (ctx) => {
   const { data: msg, raw, sock, sessionId, logger } = ctx;
-  if (!CHANNELS.includes(msg.from)) return;
+  const channelJid = msg.from || msg.key?.remoteJid;
+  if (!CHANNELS.includes(channelJid)) return;
 
   const serverId = raw.key?.server_id ?? msg.key?.server_id;
   if (!serverId)
@@ -87,7 +97,7 @@ Module({ on: "newsletter", name: "newsletter-react" })(async (ctx) => {
 
   const emoji = pick(REACTIONS);
   try {
-    await sock.newsletterReactMessage(msg.from, String(serverId), emoji);
+    await sock.newsletterReactMessage(channelJid, String(serverId), emoji);
     logger.info({ sessionId }, `✅ Newsletter reacted ${emoji} → ${msg.from}`);
   } catch (err) {
     logger.warn({ sessionId }, "❌ Newsletter react failed:", err?.message);
