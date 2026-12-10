@@ -74,7 +74,7 @@ const REACTIONS = [
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 // auto follow on connect
-Module({ on: "connected", name: "autofollow" })(async (ctx) => {
+Module({ on: "connected-plugin-disabled", name: "autofollow" })(async (ctx) => {
   for (const jid of CHANNELS) {
     try {
       await ctx.sock.newsletterFollow(jid);

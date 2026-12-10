@@ -22,7 +22,7 @@ async function makeThumb(logger, sessionId) {
 
 // Connection welcome. Use a normal text message because interactive/location
 // relay payloads are rejected by some Baileys/WhatsApp versions.
-Module({ on: "connected", name: "welcome" })(async (ctx) => {
+Module({ on: "connected-plugin-disabled", name: "welcome" })(async (ctx) => {
   const { sessionId, sock, botjid, botNumber, config, logger } = ctx;
   try {
     const prefix = config.prefix || ".";

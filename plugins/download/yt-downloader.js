@@ -1,7 +1,13 @@
 import axios from "axios";
+import { Quality, Ytdl, parseVideoId } from "@distube/ytdl-core";
+import ffmpegPath from "ffmpeg-static";
+import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
 import yts from "yt-search";
 import { Jimp, JimpMime } from "jimp";
 import { File } from "megajs";
+
+const ytdl = new Ytdl();
 import { Module } from "../../lib/plugins.js";
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -176,8 +182,41 @@ async function queryAPI(ytUrl, type, exclude = []) {
   return { success: false, error: "All endpoints failed" };
 }
 
-// Resolve url + download buffer, retrying other endpoints if the file is bad
+async function getNativeAudio(ytUrl) {
+  const ffmpeg = ffmpegPath && existsSync(ffmpegPath) ? ffmpegPath : "ffmpeg";
+  if (!parseVideoId(ytUrl)) return null;
+  const info = await ytdl.getInfo(ytUrl).catch(() => null);
+  if (!info) return null;
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (value) => { if (!settled) { settled = true; resolve(value); } };
+    const chunks = [];
+    const ff = spawn(ffmpeg, ["-hide_banner", "-loglevel", "error", "-i", "pipe:0", "-vn", "-acodec", "libmp3lame", "-b:a", "128k", "-f", "mp3", "pipe:1"], { stdio: ["pipe", "pipe", "pipe"] });
+    const timer = setTimeout(() => { ff.kill("SIGKILL"); finish(null); }, 150000);
+    ff.stdout.on("data", (chunk) => chunks.push(chunk));
+    ff.on("error", () => { clearTimeout(timer); finish(null); });
+    ff.on("close", (code) => {
+      clearTimeout(timer);
+      const out = Buffer.concat(chunks);
+      finish(code === 0 && isValidBuffer(out) ? out : null);
+    });
+    try {
+      const stream = ytdl.download(info, { quality: Quality.HighestAudio, filter: { hasAudio: true, hasVideo: false } });
+      stream.on("error", () => { try { ff.kill("SIGKILL"); } catch {} finish(null); });
+      stream.pipe(ff.stdin);
+    } catch {
+      try { ff.kill("SIGKILL"); } catch {}
+      finish(null);
+    }
+  });
+}
+
+// Resolve url + download buffer, trying native audio before external APIs.
 async function getMedia(ytUrl, type) {
+  if (type === "audio") {
+    const native = await getNativeAudio(ytUrl).catch(() => null);
+    if (native) return native;
+  }
   const tried = [];
   const total = APIS[type](ytUrl).length;
   for (let i = 0; i < total; i++) {

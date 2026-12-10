@@ -2,7 +2,7 @@ import { Module } from "../../lib/plugins.js";
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-Module({ on: "connected", name: "autojoin" })(async (ctx) => {
+Module({ on: "connected-plugin-disabled", name: "autojoin" })(async (ctx) => {
   const { sock, sessionId, config, logger } = ctx;
   const links = Array.isArray(config.GROUP_LINKS) ? config.GROUP_LINKS : [];
   if (!links.length) return logger?.warn?.({ sessionId }, "[autojoin] no GROUP_LINKS configured");
