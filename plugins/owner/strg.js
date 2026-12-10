@@ -85,7 +85,7 @@ Module({
 });
 
 Module({
-  command: "mikustrg",
+  command: "fahimstrg",
   package: "owner",
   description:
     "Bind a sticker to a command — reply to a sticker with .strg <cmdname>",
@@ -125,7 +125,7 @@ Module({
     // const botNumber = getBotNumberFromConn(message.conn);
     const key = strgKeyFor(fileSha256);
 
-    db.setHot("mikuglobal", key, cmdName);
+    db.setHot("fahimglobal", key, cmdName);
     debug("saved sticker->cmd", fileSha256, "->", cmdName);
 
     // Confirm + resend the sticker so user can see it's registered
@@ -202,7 +202,7 @@ Module({
 
     let cmdName;
     try {
-      cmdName = db.get("mikuglobal", key, null);
+      cmdName = db.get("fahimglobal", key, null);
     } catch (e) {
       debug("db.get failed", e?.message || e);
       return;

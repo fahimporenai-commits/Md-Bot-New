@@ -36,7 +36,7 @@ function warnStoreKey(groupJid) {
 }
 
 function getNs(message) {
-  return message?.botnum || cleanUserDigits(getSock(message)?.user?.id) || "miku_warn_db";
+  return message?.botnum || cleanUserDigits(getSock(message)?.user?.id) || "fahim_bbz_warn_db";
 }
 
 function getGroupWarns(message, groupJid) {

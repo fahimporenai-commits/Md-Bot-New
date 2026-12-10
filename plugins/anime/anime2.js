@@ -119,7 +119,7 @@ const SIMPLE_ANIME_IMAGES = [
   { command: "itachi", caption: "⛩️ *Itachi Uchiha*" },
   { command: "naruto", caption: "⛩️ *Naruto Uzumaki*" },
   { command: "nezuko", caption: "⛩️ *Nezuko Kamado*" },
-  { command: "miku", caption: "⛩️ *Hatsune Miku*" },
+  { command: "fahim", caption: "⛩️ *Fahim Bbz*" },
   { command: "itori", aliases: ["itadori"], caption: "⛩️ *Itori*" },
   { command: "loli", caption: "⛩️ *Anime Loli*" },
 ];

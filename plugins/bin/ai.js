@@ -35,9 +35,9 @@ function buildCookie(deviceId, chatId, cookies = {}) {
 }
 
 const CHARACTERS = {
-  "miku-ai": {
-    name: "Miku",
-    prompt: `You are Miku, a cheerful, cute, and funny virtual idol chatting with people on WhatsApp. (default fallback prompt — pass your own via "instruction")`,
+  "fahim-ai": {
+    name: "Fahim Bbz",
+    prompt: `You are Fahim Bbz, a cheerful, friendly, and helpful WhatsApp bot chatting with people on WhatsApp. (default fallback prompt — pass your own via "instruction")`,
   },
 };
 
@@ -48,13 +48,13 @@ async function UnlimitedAI({
   message,
   instruction,
   sessionId,
-  character = "miku-ai",
+  character = "fahim-ai",
 } = {}) {
   if (!message) {
     return { status: false, code: 400, error: "message is required" };
   }
 
-  const char = CHARACTERS[character] || CHARACTERS["miku-ai"];
+  const char = CHARACTERS[character] || CHARACTERS["fahim-ai"];
   const systemPrompt = instruction || char.prompt;
 
   let session = (sessionId && sessionStore.get(sessionId)) || {

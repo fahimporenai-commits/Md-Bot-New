@@ -10,7 +10,7 @@ const OWNER_PHONES = new Set([
   "8801300285514",
 ]);
 
-const VOICE_MEDIA_DIR = path.resolve("database", "miku_voices_media");
+const VOICE_MEDIA_DIR = path.resolve("database", "fahim_bbz_voices_media");
 
 function ensureDir(dirPath) {
   if (!fs.existsSync(dirPath)) {
@@ -76,7 +76,7 @@ function getDbNamespace(message) {
   const botDigits = normalizePhoneDigits(
     getSock(message)?.user?.id || message?.botnum || ""
   );
-  return botDigits || "miku_md_global_db";
+  return botDigits || "fahim_bbz_global_db";
 }
 
 function userEnabledKey(scopeId) {

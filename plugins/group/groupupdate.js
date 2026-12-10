@@ -553,7 +553,7 @@ Module({ on: "group-participants.update" })(async (_msg, event, conn) => {
         });
       }
 
-      // Preserve Hatsune's unrelated promote/demote group-event notices.
+      // Preserve Fahim Bbz's unrelated promote/demote group-event notices.
       if (action === "promote" || action === "demote") {
         const owner = botJidFull || null;
         const ownerMention = owner

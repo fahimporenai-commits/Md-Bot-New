@@ -455,7 +455,7 @@ async function groupStatus(
   jid,
   rawContent,
   useAiBadge = false,
-  customName = "x-miku",
+  customName = "fahim-bbz",
   customEmoji = "🍉",
 ) {
   let waMsgContent;
@@ -557,7 +557,7 @@ async function groupStatus(
 
     innerMsg[msgKey].contextInfo.statusAudienceMetadata = {
       audienceType: 2,
-      customName: customName || "x-miku",
+      customName: customName || "fahim-bbz",
       customEmoji: customEmoji || "🍉",
     };
   }
@@ -591,7 +591,7 @@ async function sendSuccessConfirmation(
   from,
   rawKey,
   mediaType,
-  botName = "x-miku",
+  botName = "fahim-bbz",
   totalGroups = 0,
   failedGroups = 0,
 ) {
@@ -737,7 +737,7 @@ Module({
   try {
     flags = parseSwgcFlags(match || "");
     const isSilent = flags.isSilent;
-    const customName = flags.customName || "x-miku";
+    const customName = flags.customName || "fahim-bbz";
     const customEmoji = flags.customEmoji || "🕷️";
     const useAiBadge = flags.useAiBadge;
     const delayMs = flags.delayMs;

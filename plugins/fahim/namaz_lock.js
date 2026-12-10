@@ -23,7 +23,7 @@ function getSock(message) {
 }
 
 function getDbNamespace(message) {
-  return message?.botnum || getSock(message)?.user?.id || "miku_bot";
+  return message?.botnum || getSock(message)?.user?.id || "fahim_bbz_bot";
 }
 
 function isNamazEnabled(message, groupJid) {

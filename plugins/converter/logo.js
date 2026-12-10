@@ -264,7 +264,7 @@ Module({
         `🎨 *ᴇᴘʜᴏᴛᴏ ᴇꜰꜰᴇᴄᴛs*\n\n` +
         `> Create cool text effects!\n\n` +
         `╭┈┈⬡「 📋 *ᴇꜰꜰᴇᴄᴛ ʟɪsᴛ* 」\n${effectList}\n╰┈┈┈┈┈┈┈┈⬡\n\n` +
-        `> *Example:* ${config.prefix}glitchtext miku`,
+        `> *Example:* ${config.prefix}glitchtext Fahim Bbz`,
     });
   } catch (err) {
     console.error("❌ Ephoto list error:", err);
@@ -285,7 +285,7 @@ for (const [effectName, effectUrl] of Object.entries(EFFECT_URLS)) {
 
     if (!text) {
       return message.conn.sendMessage(message.from, {
-        text: `❌ *ᴇʀʀᴏʀ*\n\n> Please enter text!\n> *Example:* ${config.prefix}${effectName} miku`,
+        text: `❌ *ᴇʀʀᴏʀ*\n\n> Please enter text!\n> *Example:* ${config.prefix}${effectName} Fahim Bbz`,
       });
     }
 

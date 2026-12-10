@@ -335,7 +335,7 @@ Module({
     // FIX: same quoted-shape bug as ssphone above — use message.send().
     await message.send({
       sticker: Buffer.from(imgRes.data),
-      packname: "x-miku",
+      packname: "fahim-bbz",
       author: "BOT 🤍",
     });
     await react("✅");

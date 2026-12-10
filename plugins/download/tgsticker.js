@@ -467,7 +467,7 @@ Module({
 > _Downloading stickers..._`,
     );
 
-    const packname = config.PACK_NAME || "x-miku";
+    const packname = config.PACK_NAME || "fahim-bbz";
     const packauthor = config.PACK_AUTHOR || "@nightx_rebel";
     const exifData = { packname, author: packauthor, categories: ["💖"] };
 

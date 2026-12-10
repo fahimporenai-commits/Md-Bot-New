@@ -42,7 +42,7 @@ Module({
       return await sendButtons(message.client, targetJid, {
         title: "📊 Group Link Analysis",
         text: `🔗 *Link:* ${link}\n🆔 *Group ID:*\n\`${id}\``,
-        footer: "Powered by X-Miku 🤧❤️‍🩹",
+        footer: "Powered by Fahim Bbz 🤧❤️‍🩹",
         buttons: [
           {
             name: "cta_copy",
@@ -76,7 +76,7 @@ Module({
       return await sendButtons(message.client, targetJid, {
         title: "📢 Channel Link Analysis",
         text: `🔗 *Link:* ${link}\n🆔 *Channel ID:*\n\`${id}\``,
-        footer: "Powered by X-Miku 🤧❤️‍🩹",
+        footer: "Powered by Fahim Bbz 🤧❤️‍🩹",
         buttons: [
           {
             name: "cta_copy",

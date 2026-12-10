@@ -12,7 +12,7 @@ async function addMetadata(webpFilePath, packName, authorName) {
     await img.load(webpFilePath);
 
     const exifJSON = {
-      "sticker-pack-id": "x-miku-sticker",
+      "sticker-pack-id": "fahim-bbz-sticker",
       "sticker-pack-name": packName || "User",
       "sticker-author-name": authorName || "Bot",
       emojis: ["🌈", "✨"],

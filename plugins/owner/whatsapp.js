@@ -665,21 +665,37 @@ Module({
 
 Module({
   command: "delete",
+  aliases: ["del", "dlt"],
   package: "owner",
-  description: "Delete bot's message",
-  usage: ".delete <reply to bot message>",
+  description: "Delete a replied message for everyone when WhatsApp permits it",
+  usage: ".delete <reply to a message or status>",
 })(async (message) => {
   try {
     if (!message.isfromMe) return message.send(theme.isfromMe);
     if (!message.quoted)
-      return message.send("❌ Reply to bot's message to delete it");
-    if (!message.quoted.fromMe)
-      return message.send("❌ Can only delete bot's own messages");
-    await message.send({ delete: message.quoted.key });
+      return message.send("❌ Reply to the message or status you want to delete");
+
+    const targetKey = {
+      ...(message.quoted.key || {}),
+      remoteJid:
+        message.quoted.key?.remoteJid ||
+        message.quoted.remoteJid ||
+        (message.quoted.key?.isGroupStatus ? "status@broadcast" : message.from),
+      id: message.quoted.key?.id || message.quoted.id,
+    };
+    if (!targetKey.id || !targetKey.remoteJid) {
+      return message.send("❌ The replied message key could not be read");
+    }
+
+    await message.conn.sendMessage(targetKey.remoteJid, { delete: targetKey });
     await message.react("✅");
+    await message.send("✅ Delete request sent for everyone");
   } catch (err) {
     console.error("Delete command error:", err);
-    await message.send("❌ Failed to delete message");
+    await message.react("❌").catch(() => {});
+    await message.send(
+      "❌ Delete failed. The bot must be the sender, or an admin in that group, and WhatsApp must still allow deletion.",
+    );
   }
 });
 
@@ -836,11 +852,19 @@ Module({
 })(async (message) => {
   try {
     if (!message.isfromMe) return message.send(theme.isfromMe);
-    if (!message.quoted) return message.send("❌ Reply to your message");
+    if (!message.quoted) return message.send("❌ Reply to the message or status");
     try {
-      await message.send({ delete: message.quoted.key });
+      const targetKey = {
+        ...(message.quoted.key || {}),
+        remoteJid:
+          message.quoted.key?.remoteJid ||
+          message.quoted.remoteJid ||
+          (message.quoted.key?.isGroupStatus ? "status@broadcast" : message.from),
+        id: message.quoted.key?.id || message.quoted.id,
+      };
+      await message.conn.sendMessage(targetKey.remoteJid, { delete: targetKey });
       await message.react("✅");
-      await message.send("✅ Deleted the quoted message (if permitted)");
+      await message.send("✅ Delete request sent for everyone");
     } catch (err) {
       console.error("delme error:", err);
       await message.react("❌");

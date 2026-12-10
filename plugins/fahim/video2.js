@@ -77,7 +77,7 @@ Module({
   }
 });
 
-// The legacy bot provided a reply callback. Hatsune has no reply-handler API,
+// The legacy bot provided a reply callback. Fahim Bbz has no reply-handler API,
 // so recognize replies to recently sent menus in a regular message plugin.
 Module({ on: "message", package: "media", description: "Handle replies to the video category menu" })(async (message) => {
   const body = String(message?.body || "").trim();

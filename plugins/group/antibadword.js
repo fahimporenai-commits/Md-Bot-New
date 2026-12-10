@@ -60,7 +60,7 @@ function normalizeHaystack(text) {
 }
 
 function getNs(message) {
-  return message?.botnum || cleanDigits(getSock(message)?.user?.id) || "miku_antibadword_db";
+  return message?.botnum || cleanDigits(getSock(message)?.user?.id) || "fahim_bbz_antibadword_db";
 }
 
 function getCfgKey(groupJid) {
