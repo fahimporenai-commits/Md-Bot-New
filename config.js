@@ -22,10 +22,11 @@ const isTrue = (x) => x === "true" || x === true;
 // Database URL
 const DB_URL = process.env.DATABASE_URL || "";
 
-// Auth directory - use writable location for hosting environments
-// Default to /tmp/auth (writable in most environments) or configurable via AUTH_DIR env var
+// Auth directory. Keep it on persistent storage in production by setting AUTH_DIR.
 const AUTH_DIR =
-  process.env.AUTH_DIR || path.join(process.cwd(), "tmp", "auth");
+  process.env.AUTH_DIR ||
+  process.env.SESSION_DIR ||
+  path.join(process.cwd(), "sessions");
 
 // Export config
 export default {
@@ -35,6 +36,17 @@ export default {
   packname: process.env.PACKNAME || "bot",
   author: process.env.AUTHOR || "x-Fahim",
   SESSION_ID: process.env.SESSION_ID || "",
+  SESSION_DIR: AUTH_DIR,
+  META_FILE: process.env.META_FILE || path.join(process.cwd(), "data", "sessions.json"),
+  RECONNECT_LIMIT: Number.isFinite(Number(process.env.RECONNECT_LIMIT))
+    ? Number(process.env.RECONNECT_LIMIT)
+    : 0,
+  START_DELAY_MS: Number.isFinite(Number(process.env.START_DELAY_MS))
+    ? Number(process.env.START_DELAY_MS)
+    : 500,
+  CONCURRENCY: Number.isFinite(Number(process.env.CONCURRENCY))
+    ? Number(process.env.CONCURRENCY)
+    : 5,
   THEME: process.env.THEME || "t",
   maxFileSize: parseInt(process.env.MAX_FILE_SIZE, 10) || 100 * 1024 * 1024, // 100MB default
   timezone: process.env.TIMEZONE || "UTC",
