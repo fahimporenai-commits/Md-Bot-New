@@ -17,8 +17,8 @@ const app = express();
 // limit body size to 1mb
 app.use(bodyParser.json({ limit: "1mb" }));
 
-// Ensure sessions directory exists
-const SESSIONS_DIR = path.join(process.cwd(), "sessions");
+// Ensure the exact manager auth directory exists; all paired numbers use it.
+const SESSIONS_DIR = manager.sessionsDir;
 await fs.mkdirp(SESSIONS_DIR);
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
