@@ -111,6 +111,7 @@
     "youtube-search-api": "^2.0.1",
     "youtube-yts": "^2.0.0",
     "youtubedl-core": "^4.11.4",
+    "@napi-rs/canvas": "latest",
     "yt-search": "latest",
     "ytdl-core": "^4.11.5"
   }
