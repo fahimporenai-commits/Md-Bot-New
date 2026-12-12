@@ -24,6 +24,8 @@ function formatPairCode(rawCode = "") {
   return clean.match(/.{1,4}/g)?.join("-") || clean;
 }
 
+const pairingInFlight = new Set();
+
 async function resolvePairingSocket(sid, startedSock, timeoutMs = 15_000) {
   let sock = startedSock || manager.sessions?.get?.(sid)?.sock;
   if (sock && typeof sock.requestPairingCode === "function") {
@@ -42,15 +44,58 @@ async function resolvePairingSocket(sid, startedSock, timeoutMs = 15_000) {
   throw new Error("Pairing socket is not ready");
 }
 
+async function waitForSocketOpen(sock, timeoutMs = 30_000) {
+  if (sock?.ws?.readyState === 1) return;
+
+  if (!sock?.ev?.on) {
+    throw new Error("Pairing socket has no connection event listener");
+  }
+
+  await new Promise((resolve, reject) => {
+    let timer;
+    const cleanup = () => {
+      clearTimeout(timer);
+      sock.ev.removeListener?.("connection.update", onUpdate);
+    };
+    const onUpdate = ({ connection } = {}) => {
+      if (connection === "open") {
+        cleanup();
+        resolve();
+      } else if (connection === "close") {
+        cleanup();
+        reject(new Error("WhatsApp pairing socket closed before it became ready"));
+      }
+    };
+
+    timer = setTimeout(() => {
+      cleanup();
+      reject(new Error("Timed out waiting for WhatsApp pairing socket"));
+    }, timeoutMs);
+    sock.ev.on("connection.update", onUpdate);
+
+    // The socket may have opened between the initial check and listener setup.
+    if (sock.ws?.readyState === 1) {
+      cleanup();
+      resolve();
+    }
+  });
+}
+
 async function requestCodeWithRetry(sock, phone) {
   let lastErr;
-  for (let attempt = 0; attempt < 12; attempt++) {
+  for (let attempt = 0; attempt < 3; attempt++) {
     try {
+      await waitForSocketOpen(sock);
+      if (sock.user?.id) {
+        throw new Error("This session is already linked to WhatsApp");
+      }
       const code = await sock.requestPairingCode(phone);
-      if (code) return formatPairCode(code);
+      const formatted = formatPairCode(code);
+      if (formatted) return formatted;
+      throw new Error("WhatsApp returned an empty pairing code");
     } catch (err) {
       lastErr = err;
-      await new Promise((r) => setTimeout(r, 400));
+      if (attempt < 2) await new Promise((r) => setTimeout(r, 2_000));
     }
   }
   throw lastErr || new Error("Failed to request pairing code");
@@ -113,6 +158,7 @@ Module({
   const targetJid =
     message.jid || message.key?.remoteJid || message.chat || message.from;
   const prefix = config.prefix || ".";
+  let ownsPairingLock = false;
 
   try {
     if (!match) {
@@ -122,12 +168,20 @@ Module({
     }
 
     const phone = normalizePhone(match);
-    if (!/^[0-9]{6,15}$/.test(phone)) {
+    if (!/^[0-9]{10,15}$/.test(phone)) {
       return await sock.sendMessage(targetJid, {
         text: `⚠️ *সঠিক ফোন নম্বর দিন!* (Country code সহ)\nউদাহরণ: \`${prefix}pair +8801843113523\``,
       });
     }
 
+    if (pairingInFlight.has(phone)) {
+      return await sock.sendMessage(targetJid, {
+        text: "⏳ এই নম্বরের জন্য pairing code ইতিমধ্যে তৈরি হচ্ছে। আগের code-টি আসা পর্যন্ত অপেক্ষা করুন।",
+      });
+    }
+
+    pairingInFlight.add(phone);
+    ownsPairingLock = true;
     await message.react("⌛");
 
     const sid = phone;
@@ -143,5 +197,7 @@ Module({
     await sock.sendMessage(targetJid, {
       text: `❌ *Pair Error:* ${err?.message || err}`,
     });
+  } finally {
+    if (ownsPairingLock) pairingInFlight.delete(normalizePhone(match));
   }
 });
