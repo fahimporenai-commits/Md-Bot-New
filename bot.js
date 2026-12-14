@@ -180,6 +180,47 @@ export default async function initializeTelegramBot(manager) {
     });
   }
 
+  // Pairing happens before authentication, so manager's "connected" event
+  // must not be awaited. The transport only needs to be OPEN for Baileys to
+  // send the pairing request.
+  function waitForPairingTransport(sock, timeoutMs = 30_000) {
+    if (sock?.ws?.readyState === 1) return Promise.resolve();
+    if (!sock?.ws?.on) {
+      return Promise.reject(new Error("Pairing WebSocket is not available"));
+    }
+
+    return new Promise((resolve, reject) => {
+      let timer;
+      const cleanup = () => {
+        clearTimeout(timer);
+        sock.ws.removeListener?.("open", onOpen);
+        sock.ws.removeListener?.("error", onError);
+        sock.ws.removeListener?.("close", onClose);
+      };
+      const onOpen = () => {
+        cleanup();
+        resolve();
+      };
+      const onError = () => {
+        cleanup();
+        reject(new Error("Pairing WebSocket failed before becoming ready"));
+      };
+      const onClose = () => {
+        cleanup();
+        reject(new Error("Pairing WebSocket closed before code generation"));
+      };
+
+      timer = setTimeout(() => {
+        cleanup();
+        reject(new Error("Timed out waiting for pairing server connection"));
+      }, timeoutMs);
+      sock.ws.on("open", onOpen);
+      sock.ws.on("error", onError);
+      sock.ws.on("close", onClose);
+      if (sock.ws.readyState === 1) onOpen();
+    });
+  }
+
   // ── Country detection ────────────────────────────────────────────────────────
 
   const CALLING_CODE_MAP = {
@@ -434,9 +475,9 @@ export default async function initializeTelegramBot(manager) {
         throw new Error("This number already has a linked WhatsApp session");
       }
 
-      // Never request a code while the socket is still handshaking. Continuing
-      // after a timeout produced codes that WhatsApp rejected as invalid.
-      await waitForSessionOpen(digits, 40_000);
+      // Pairing precedes authentication: wait for the transport, not the
+      // manager's authenticated "connected" event (that would deadlock).
+      await waitForPairingTransport(sock, 30_000);
       await new Promise((resolve) => setTimeout(resolve, 2_000));
 
       // Retry only before a code is returned. Requesting another code after a

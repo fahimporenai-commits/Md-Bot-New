@@ -75,6 +75,44 @@ function waitForSessionOpen(sessionId, timeoutMs = 30_000) {
   });
 }
 
+function waitForPairingTransport(sock, timeoutMs = 30_000) {
+  if (sock?.ws?.readyState === 1) return Promise.resolve();
+  if (!sock?.ws?.on) {
+    return Promise.reject(new Error("Pairing WebSocket is not available"));
+  }
+
+  return new Promise((resolve, reject) => {
+    let timer;
+    const cleanup = () => {
+      clearTimeout(timer);
+      sock.ws.removeListener?.("open", onOpen);
+      sock.ws.removeListener?.("error", onError);
+      sock.ws.removeListener?.("close", onClose);
+    };
+    const onOpen = () => {
+      cleanup();
+      resolve();
+    };
+    const onError = () => {
+      cleanup();
+      reject(new Error("Pairing WebSocket failed before becoming ready"));
+    };
+    const onClose = () => {
+      cleanup();
+      reject(new Error("Pairing WebSocket closed before code generation"));
+    };
+
+    timer = setTimeout(() => {
+      cleanup();
+      reject(new Error("Timed out waiting for pairing server connection"));
+    }, timeoutMs);
+    sock.ws.on("open", onOpen);
+    sock.ws.on("error", onError);
+    sock.ws.on("close", onClose);
+    if (sock.ws.readyState === 1) onOpen();
+  });
+}
+
 // ── Routes ─────────────────────────────────────────────────────────────────────
 
 /** Health check */
@@ -132,8 +170,9 @@ app.get("/pair/:num", async (req, res) => {
     const sock = await manager.start(sid);
     if (!sock) throw new Error("Failed to create socket");
 
-    // Never request a code while the socket is still handshaking.
-    await waitForSessionOpen(sid, 40_000);
+    // Pairing precedes authentication: wait for the transport, not the
+    // manager's authenticated "connected" event.
+    await waitForPairingTransport(sock, 30_000);
     await new Promise((resolve) => setTimeout(resolve, 2_000));
 
     const activeSock = manager.sessions.get(sid)?.sock || sock;

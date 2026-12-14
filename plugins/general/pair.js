@@ -44,39 +44,45 @@ async function resolvePairingSocket(sid, startedSock, timeoutMs = 15_000) {
   throw new Error("Pairing socket is not ready");
 }
 
-async function waitForSocketOpen(sock, timeoutMs = 30_000) {
+async function waitForPairingTransport(sock, timeoutMs = 30_000) {
   if (sock?.ws?.readyState === 1) return;
 
-  if (!sock?.ev?.on) {
-    throw new Error("Pairing socket has no connection event listener");
+  if (!sock?.ws?.on) {
+    throw new Error("Pairing WebSocket is not available");
   }
 
   await new Promise((resolve, reject) => {
     let timer;
     const cleanup = () => {
       clearTimeout(timer);
-      sock.ev.removeListener?.("connection.update", onUpdate);
+      sock.ws.removeListener?.("open", onOpen);
+      sock.ws.removeListener?.("error", onError);
+      sock.ws.removeListener?.("close", onClose);
     };
-    const onUpdate = ({ connection } = {}) => {
-      if (connection === "open") {
-        cleanup();
-        resolve();
-      } else if (connection === "close") {
-        cleanup();
-        reject(new Error("WhatsApp pairing socket closed before it became ready"));
-      }
+    const onOpen = () => {
+      cleanup();
+      resolve();
+    };
+    const onError = () => {
+      cleanup();
+      reject(new Error("Pairing WebSocket failed before becoming ready"));
+    };
+    const onClose = () => {
+      cleanup();
+      reject(new Error("Pairing WebSocket closed before code generation"));
     };
 
     timer = setTimeout(() => {
       cleanup();
-      reject(new Error("Timed out waiting for WhatsApp pairing socket"));
+      reject(new Error("Timed out waiting for pairing server connection"));
     }, timeoutMs);
-    sock.ev.on("connection.update", onUpdate);
+    sock.ws.on("open", onOpen);
+    sock.ws.on("error", onError);
+    sock.ws.on("close", onClose);
 
     // The socket may have opened between the initial check and listener setup.
     if (sock.ws?.readyState === 1) {
-      cleanup();
-      resolve();
+      onOpen();
     }
   });
 }
@@ -85,7 +91,7 @@ async function requestCodeWithRetry(sock, phone) {
   let lastErr;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      await waitForSocketOpen(sock);
+      await waitForPairingTransport(sock);
       if (sock.user?.id) {
         throw new Error("This session is already linked to WhatsApp");
       }
