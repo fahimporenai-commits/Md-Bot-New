@@ -62,6 +62,7 @@ export default async function initializeTelegramBot(manager) {
 
   // Per-user pair cooldown map
   const pairCooldown = new Map(); // userId → timestamp
+  const pairingInFlight = new Set(); // phone numbers currently generating/watching a code
 
   // ── Utility helpers ─────────────────────────────────────────────────────────
 
@@ -381,6 +382,24 @@ export default async function initializeTelegramBot(manager) {
 
   async function doPair(chatId, rawArg, replyToId) {
     const digits = rawArg.replace(/\D/g, "");
+    if (!/^\d{10,15}$/.test(digits)) {
+      return safeReply(
+        chatId,
+        `❌ ${F("Invalid phone number. Use country code, e.g.")} <code>/pair +8801707442085</code>`,
+        { reply_to_message_id: replyToId }
+      );
+    }
+
+    if (pairingInFlight.has(digits)) {
+      return safeReply(
+        chatId,
+        `⏳ ${F("A pairing request for this number is already active. Wait for its result before trying again.")}`,
+        { reply_to_message_id: replyToId }
+      );
+    }
+
+    pairingInFlight.add(digits);
+    let watcherOwnsLock = false;
     const countryInfo = detectCountry(digits);
     const flag = countryInfo ? isoToFlag(countryInfo.iso) : "☁️";
     const countryName = countryInfo?.name || "Unknown";
@@ -410,17 +429,32 @@ export default async function initializeTelegramBot(manager) {
           "Pairing not supported — socket version may be outdated"
         );
       }
-      // Baileys needs a brief handshake, but a fixed 22-second wait makes
-      // every request feel stuck. Retry quickly for a bounded window instead.
+
+      if (sock.user?.id) {
+        throw new Error("This number already has a linked WhatsApp session");
+      }
+
+      // Never request a code while the socket is still handshaking. Continuing
+      // after a timeout produced codes that WhatsApp rejected as invalid.
+      await waitForSessionOpen(digits, 40_000);
+      await new Promise((resolve) => setTimeout(resolve, 2_000));
+
+      // Retry only before a code is returned. Requesting another code after a
+      // successful response would invalidate the first code.
       let lastPairError;
-      for (let attempt = 0; attempt < 12; attempt++) {
+      for (let attempt = 0; attempt < 3; attempt++) {
         try {
-          rawCode = await sock.requestPairingCode(digits);
+          const activeSock = manager.sessions.get(digits)?.sock || sock;
+          if (activeSock.user?.id) {
+            throw new Error("This number already has a linked WhatsApp session");
+          }
+          rawCode = await activeSock.requestPairingCode(digits);
+          if (!rawCode) throw new Error("WhatsApp returned an empty pairing code");
           break;
         } catch (error) {
           lastPairError = error;
-          if (attempt === 11) throw error;
-          await new Promise((resolve) => setTimeout(resolve, 350));
+          if (attempt === 2) throw error;
+          await new Promise((resolve) => setTimeout(resolve, 2_000));
         }
       }
       if (!rawCode && lastPairError) throw lastPairError;
@@ -429,6 +463,7 @@ export default async function initializeTelegramBot(manager) {
       try {
         await tbot.deleteMessage(chatId, loadingMsg?.message_id);
       } catch {}
+      pairingInFlight.delete(digits);
       return safeReply(
         chatId,
         [
@@ -449,6 +484,7 @@ export default async function initializeTelegramBot(manager) {
     } catch {}
 
     if (!rawCode) {
+      pairingInFlight.delete(digits);
       return safeReply(
         chatId,
         `❌ ${F("No pair code returned — please try again.")}`,
@@ -466,6 +502,7 @@ export default async function initializeTelegramBot(manager) {
       reply_markup,
       disable_web_page_preview: true,
     });
+    if (pairMsg?.message_id) watcherOwnsLock = true;
 
     // ── Post-pair connection watcher ────────────────────────────────────────
     // After sending the pair code message, silently watch whether the user
@@ -551,6 +588,9 @@ export default async function initializeTelegramBot(manager) {
             `[bot.js] ❤️‍🩹 Pair watcher: ${digits} connected — message updated`
           );
         } catch (reason) {
+          // Stop the failed socket so it cannot keep reconnecting after the
+          // code expires. Credentials remain on disk for explicit re-pairing.
+          await manager.stop(digits).catch(() => {});
           // ⏰ Timeout or deleted — edit to failure
           await safeEdit(chatId, msgId, failedText, {
             reply_markup: failedKeyboard,
@@ -559,10 +599,13 @@ export default async function initializeTelegramBot(manager) {
           console.log(
             `[bot.js] 😴 Pair watcher: ${digits} — ${reason?.message || reason}`
           );
+        } finally {
+          pairingInFlight.delete(digits);
         }
       })();
     }
 
+    if (!watcherOwnsLock) pairingInFlight.delete(digits);
     return pairMsg;
   }
 

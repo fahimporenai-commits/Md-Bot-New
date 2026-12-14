@@ -118,7 +118,7 @@ app.get("/start/:sessionId", async (req, res) => {
 app.get("/pair/:num", async (req, res) => {
   const phone = String(req.params.num || "").replace(/\D/g, "");
 
-  if (!/^[0-9]{6,15}$/.test(phone)) {
+  if (!/^[0-9]{10,15}$/.test(phone)) {
     return res.status(400).json({
       ok: false,
       error: "phone must be digits only (E.164 without +), e.g. 919812345678",
@@ -132,19 +132,32 @@ app.get("/pair/:num", async (req, res) => {
     const sock = await manager.start(sid);
     if (!sock) throw new Error("Failed to create socket");
 
-    //  wait via manager events, not sock.ev
-    try {
-      await waitForSessionOpen(sid, 25_000);
-    } catch (waitErr) {
-      console.warn(`⚠️  [${sid}] waitForSessionOpen: ${waitErr.message}`);
-      // Continue anyway — requestPairingCode may still work
-    }
+    // Never request a code while the socket is still handshaking.
+    await waitForSessionOpen(sid, 40_000);
+    await new Promise((resolve) => setTimeout(resolve, 2_000));
 
-    if (typeof sock.requestPairingCode !== "function") {
+    const activeSock = manager.sessions.get(sid)?.sock || sock;
+    if (activeSock.user?.id) {
+      throw new Error("This number already has a linked WhatsApp session");
+    }
+    if (typeof activeSock.requestPairingCode !== "function") {
       throw new Error("Pairing code not supported by this socket version");
     }
 
-    const rawCode = await sock.requestPairingCode(phone);
+    let rawCode;
+    let lastPairError;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        rawCode = await activeSock.requestPairingCode(phone);
+        if (!rawCode) throw new Error("WhatsApp returned an empty pairing code");
+        break;
+      } catch (error) {
+        lastPairError = error;
+        if (attempt === 2) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 2_000));
+      }
+    }
+    if (!rawCode) throw lastPairError || new Error("Failed to generate pairing code");
     const code = fmtCode(rawCode);
 
     return res.json({ ok: true, sessionId: sid, phone, code });
