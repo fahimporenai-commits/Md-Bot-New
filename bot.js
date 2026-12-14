@@ -180,47 +180,6 @@ export default async function initializeTelegramBot(manager) {
     });
   }
 
-  // Pairing happens before authentication, so manager's "connected" event
-  // must not be awaited. The transport only needs to be OPEN for Baileys to
-  // send the pairing request.
-  function waitForPairingTransport(sock, timeoutMs = 30_000) {
-    if (sock?.ws?.readyState === 1) return Promise.resolve();
-    if (!sock?.ws?.on) {
-      return Promise.reject(new Error("Pairing WebSocket is not available"));
-    }
-
-    return new Promise((resolve, reject) => {
-      let timer;
-      const cleanup = () => {
-        clearTimeout(timer);
-        sock.ws.removeListener?.("open", onOpen);
-        sock.ws.removeListener?.("error", onError);
-        sock.ws.removeListener?.("close", onClose);
-      };
-      const onOpen = () => {
-        cleanup();
-        resolve();
-      };
-      const onError = () => {
-        cleanup();
-        reject(new Error("Pairing WebSocket failed before becoming ready"));
-      };
-      const onClose = () => {
-        cleanup();
-        reject(new Error("Pairing WebSocket closed before code generation"));
-      };
-
-      timer = setTimeout(() => {
-        cleanup();
-        reject(new Error("Timed out waiting for pairing server connection"));
-      }, timeoutMs);
-      sock.ws.on("open", onOpen);
-      sock.ws.on("error", onError);
-      sock.ws.on("close", onClose);
-      if (sock.ws.readyState === 1) onOpen();
-    });
-  }
-
   // ── Country detection ────────────────────────────────────────────────────────
 
   const CALLING_CODE_MAP = {
@@ -475,15 +434,15 @@ export default async function initializeTelegramBot(manager) {
         throw new Error("This number already has a linked WhatsApp session");
       }
 
-      // Pairing precedes authentication: wait for the transport, not the
-      // manager's authenticated "connected" event (that would deadlock).
-      await waitForPairingTransport(sock, 30_000);
+      // Pairing happens before authentication. Do not wait for an authenticated
+      // or transport event here; Baileys will report readiness through the
+      // request itself. A short delay avoids racing socket initialization.
       await new Promise((resolve) => setTimeout(resolve, 2_000));
 
       // Retry only before a code is returned. Requesting another code after a
       // successful response would invalidate the first code.
       let lastPairError;
-      for (let attempt = 0; attempt < 3; attempt++) {
+      for (let attempt = 0; attempt < 6; attempt++) {
         try {
           const activeSock = manager.sessions.get(digits)?.sock || sock;
           if (activeSock.user?.id) {
@@ -494,8 +453,8 @@ export default async function initializeTelegramBot(manager) {
           break;
         } catch (error) {
           lastPairError = error;
-          if (attempt === 2) throw error;
-          await new Promise((resolve) => setTimeout(resolve, 2_000));
+          if (attempt === 5) throw error;
+          await new Promise((resolve) => setTimeout(resolve, 1_000));
         }
       }
       if (!rawCode && lastPairError) throw lastPairError;

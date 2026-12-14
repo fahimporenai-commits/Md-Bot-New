@@ -75,44 +75,6 @@ function waitForSessionOpen(sessionId, timeoutMs = 30_000) {
   });
 }
 
-function waitForPairingTransport(sock, timeoutMs = 30_000) {
-  if (sock?.ws?.readyState === 1) return Promise.resolve();
-  if (!sock?.ws?.on) {
-    return Promise.reject(new Error("Pairing WebSocket is not available"));
-  }
-
-  return new Promise((resolve, reject) => {
-    let timer;
-    const cleanup = () => {
-      clearTimeout(timer);
-      sock.ws.removeListener?.("open", onOpen);
-      sock.ws.removeListener?.("error", onError);
-      sock.ws.removeListener?.("close", onClose);
-    };
-    const onOpen = () => {
-      cleanup();
-      resolve();
-    };
-    const onError = () => {
-      cleanup();
-      reject(new Error("Pairing WebSocket failed before becoming ready"));
-    };
-    const onClose = () => {
-      cleanup();
-      reject(new Error("Pairing WebSocket closed before code generation"));
-    };
-
-    timer = setTimeout(() => {
-      cleanup();
-      reject(new Error("Timed out waiting for pairing server connection"));
-    }, timeoutMs);
-    sock.ws.on("open", onOpen);
-    sock.ws.on("error", onError);
-    sock.ws.on("close", onClose);
-    if (sock.ws.readyState === 1) onOpen();
-  });
-}
-
 // ── Routes ─────────────────────────────────────────────────────────────────────
 
 /** Health check */
@@ -170,9 +132,8 @@ app.get("/pair/:num", async (req, res) => {
     const sock = await manager.start(sid);
     if (!sock) throw new Error("Failed to create socket");
 
-    // Pairing precedes authentication: wait for the transport, not the
-    // manager's authenticated "connected" event.
-    await waitForPairingTransport(sock, 30_000);
+    // Pairing happens before authentication; use a short initialization delay
+    // and let requestPairingCode report whether the transport is ready.
     await new Promise((resolve) => setTimeout(resolve, 2_000));
 
     const activeSock = manager.sessions.get(sid)?.sock || sock;
@@ -185,15 +146,15 @@ app.get("/pair/:num", async (req, res) => {
 
     let rawCode;
     let lastPairError;
-    for (let attempt = 0; attempt < 3; attempt++) {
+    for (let attempt = 0; attempt < 6; attempt++) {
       try {
         rawCode = await activeSock.requestPairingCode(phone);
         if (!rawCode) throw new Error("WhatsApp returned an empty pairing code");
         break;
       } catch (error) {
         lastPairError = error;
-        if (attempt === 2) throw error;
-        await new Promise((resolve) => setTimeout(resolve, 2_000));
+        if (attempt === 5) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 1_000));
       }
     }
     if (!rawCode) throw lastPairError || new Error("Failed to generate pairing code");
