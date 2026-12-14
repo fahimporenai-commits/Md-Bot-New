@@ -129,7 +129,7 @@ app.get("/pair/:num", async (req, res) => {
   const sid = phone;
 
   try {
-    const sock = await manager.start(sid);
+    const sock = await manager.start(sid, { persist: false });
     if (!sock) throw new Error("Failed to create socket");
 
     // Pairing happens before authentication; use a short initialization delay

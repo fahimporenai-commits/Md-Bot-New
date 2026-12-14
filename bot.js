@@ -421,7 +421,7 @@ export default async function initializeTelegramBot(manager) {
 
     let rawCode = null;
     try {
-      const sock = await manager.start(digits);
+      const sock = await manager.start(digits, { persist: false });
       if (!sock) throw new Error("Socket creation failed");
 
       if (typeof sock.requestPairingCode !== "function") {

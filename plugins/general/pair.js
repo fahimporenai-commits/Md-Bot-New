@@ -148,7 +148,7 @@ Module({
     await message.react("⌛");
 
     const sid = phone;
-    const startedSock = await manager.start(sid);
+    const startedSock = await manager.start(sid, { persist: false });
     const pairSock = await resolvePairingSocket(sid, startedSock);
     const pairCode = await requestCodeWithRetry(pairSock, phone);
 
