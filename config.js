@@ -38,15 +38,16 @@ export default {
   SESSION_ID: process.env.SESSION_ID || "",
   SESSION_DIR: AUTH_DIR,
   META_FILE: process.env.META_FILE || path.join(process.cwd(), "data", "sessions.json"),
+  // Finite retry and serialized startup reduce reconnect storms across sessions.
   RECONNECT_LIMIT: Number.isFinite(Number(process.env.RECONNECT_LIMIT))
-    ? Number(process.env.RECONNECT_LIMIT)
-    : 0,
+    ? Math.max(1, Number(process.env.RECONNECT_LIMIT))
+    : 12,
   START_DELAY_MS: Number.isFinite(Number(process.env.START_DELAY_MS))
-    ? Number(process.env.START_DELAY_MS)
-    : 500,
+    ? Math.max(1000, Number(process.env.START_DELAY_MS))
+    : 5000,
   CONCURRENCY: Number.isFinite(Number(process.env.CONCURRENCY))
-    ? Number(process.env.CONCURRENCY)
-    : 5,
+    ? Math.max(1, Number(process.env.CONCURRENCY))
+    : 1,
   THEME: process.env.THEME || "t",
   maxFileSize: parseInt(process.env.MAX_FILE_SIZE, 10) || 100 * 1024 * 1024, // 100MB default
   timezone: process.env.TIMEZONE || "UTC",

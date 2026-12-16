@@ -4,17 +4,26 @@ import { getTheme } from "../../Themes/themes.js";
 const theme = getTheme();
 
 function extractViewOnceMedia(message) {
-  const mediaTypes = new Set(["imageMessage", "videoMessage", "audioMessage"]);
+  const mediaTypes = new Set([
+    "imageMessage",
+    "videoMessage",
+    "ptvMessage",
+    "audioMessage",
+    "stickerMessage",
+    "documentMessage",
+  ]);
+  const wrappers = new Set([
+    "ephemeralMessage",
+    "viewOnceMessage",
+    "viewOnceMessageV2",
+    "viewOnceMessageV2Extension",
+    "documentWithCaptionMessage",
+  ]);
 
   function walk(node, wrapped = false, depth = 0) {
-    if (!node || typeof node !== "object" || depth > 8) return null;
+    if (!node || typeof node !== "object" || depth > 12) return null;
 
-    for (const key of [
-      "viewOnceMessage",
-      "viewOnceMessageV2",
-      "viewOnceMessageV2Extension",
-      "ephemeralMessage",
-    ]) {
+    for (const key of wrappers) {
       const nested = node[key]?.message;
       const found = walk(nested, wrapped || key.startsWith("viewOnce"), depth + 1);
       if (found) return found;
@@ -36,8 +45,37 @@ function extractViewOnceMedia(message) {
 
   const quotedRaw =
     message.raw?.message?.extendedTextMessage?.contextInfo?.quotedMessage ||
-    message.raw?.message?.conversation?.contextInfo?.quotedMessage;
+    message.raw?.message?.conversation?.contextInfo?.quotedMessage ||
+    message.raw?.message?.imageMessage?.contextInfo?.quotedMessage ||
+    message.raw?.message?.videoMessage?.contextInfo?.quotedMessage;
   return walk(quotedRaw);
+}
+
+async function downloadViewOnceMedia(message, extracted, downloadContentFromMessage) {
+  const { content, mediaType } = extracted;
+  const mediaKind = mediaType.replace("Message", "");
+  let lastError;
+
+  // First use the normalized media object. This is the normal Baileys path.
+  try {
+    const stream = await downloadContentFromMessage(content, mediaKind);
+    const chunks = [];
+    for await (const chunk of stream) chunks.push(chunk);
+    if (chunks.length) return Buffer.concat(chunks);
+  } catch (error) {
+    lastError = error;
+  }
+
+  // View-once messages can retain their media key only on the quoted wrapper.
+  // Serializer.download() knows how to use that wrapper, so use it as fallback.
+  try {
+    const buffer = await message.quoted?.download?.();
+    if (buffer && Buffer.isBuffer(buffer) && buffer.length) return buffer;
+  } catch (error) {
+    lastError = error;
+  }
+
+  throw lastError || new Error("Unable to download view-once media");
 }
 
 // ==================== EXTENDED OWNER MENU ====================
@@ -237,16 +275,11 @@ Module({
       return message.send("❌ _This is not a view once message_");
     }
 
-    const stream = await downloadContentFromMessage(
-      content,
-      mediaType.replace("Message", ""),
+    const buffer = await downloadViewOnceMedia(
+      message,
+      { content, mediaType },
+      downloadContentFromMessage,
     );
-
-    const chunks = [];
-    for await (const chunk of stream) {
-      chunks.push(chunk);
-    }
-    const buffer = Buffer.concat(chunks);
 
     if (mediaType === "imageMessage") {
       await message.send({
@@ -312,16 +345,11 @@ Module({
       });
     }
 
-    const stream = await downloadContentFromMessage(
-      content,
-      mediaType.replace("Message", ""),
+    const buffer = await downloadViewOnceMedia(
+      message,
+      { content, mediaType },
+      downloadContentFromMessage,
     );
-
-    const chunks = [];
-    for await (const chunk of stream) {
-      chunks.push(chunk);
-    }
-    const buffer = Buffer.concat(chunks);
 
     if (mediaType === "imageMessage") {
       await message.conn.sendMessage(jid, {
@@ -386,16 +414,11 @@ Module({
       });
     }
 
-    const stream = await downloadContentFromMessage(
-      content,
-      mediaType.replace("Message", ""),
+    const buffer = await downloadViewOnceMedia(
+      message,
+      { content, mediaType },
+      downloadContentFromMessage,
     );
-
-    const chunks = [];
-    for await (const chunk of stream) {
-      chunks.push(chunk);
-    }
-    const buffer = Buffer.concat(chunks);
 
     if (mediaType === "imageMessage") {
       await message.conn.sendMessage(jid, {
@@ -460,16 +483,11 @@ Module({
       });
     }
 
-    const stream = await downloadContentFromMessage(
-      content,
-      mediaType.replace("Message", ""),
+    const buffer = await downloadViewOnceMedia(
+      message,
+      { content, mediaType },
+      downloadContentFromMessage,
     );
-
-    const chunks = [];
-    for await (const chunk of stream) {
-      chunks.push(chunk);
-    }
-    const buffer = Buffer.concat(chunks);
 
     if (mediaType === "imageMessage") {
       await message.conn.sendMessage(jid, {
