@@ -338,7 +338,7 @@ async function sendAllMenu(message) {
 
 // ═════════════ .video3 ═════════════
 Module({
-  command: "video3",
+  command: "video",
   aliases: ["vdo", "videomenu"],
   package: "media",
   description: "ক্যাটাগরি অনুযায়ী ভিডিও মেনু (.video3 / .video3 ক্যাটাগরি [নম্বর])",
