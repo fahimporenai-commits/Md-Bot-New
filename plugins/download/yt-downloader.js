@@ -449,7 +449,7 @@ Module({
 
 // ─── YouTube video ──────────────────────────────────────────────────────────
 Module({
-  command: "video",
+  command: "bideo",
   aliases: ["mp4", "ytmp4"],
   package: "downloader",
   description: "Download video / audio from YouTube",
