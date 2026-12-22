@@ -55,7 +55,7 @@ Module({
 
 Module({
   command: "clear",
-  aliases: ["cleargc", "wipe", "clearchat"],
+  aliases: ["cleargc", "🚫", "clearchat"],
   package: "group",
   description: "Group er message sob delete kore",
 })(async (message) => {
