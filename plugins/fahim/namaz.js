@@ -32,8 +32,8 @@ const BOT_TITLE = "Fahim Bot";
 
 // 📢 (Optional) announce message er niche button. Khali "" rakhle button thakbe na.
 //    Channel / group link boshan, ba Railway/panel e NAMAZ_CHANNEL_URL variable din.
-const CHANNEL_URL = process.env.NAMAZ_CHANNEL_URL || "";
-const CHANNEL_BTN_TEXT = "📢 Join Channel";
+const CHANNEL_URL = process.env.NAMAZ_CHANNEL_URL || "https://whatsapp.com/channel/0029VbDLv0h1dAw6SRSiPr30";
+const CHANNEL_BTN_TEXT = "🕋 𝘕ᴀᴍᴀᴢ 𝘛ɪᴍᴇ";
 
 const JUMMAH_PIC = true; // Jummah er off message e pic jabe (false dile shudhu lekha)
 
