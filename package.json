@@ -26,7 +26,7 @@
     "@hapi/boom": "^10.0.1",
     "@jimp/core": "^1.6.1",
     "@jimp/wasm-webp": "^1.6.1",
-    "@napi-rs/canvas": "latest",
+  
     "@vitalets/google-translate-api": "^9.2.0",
     "@vreden/youtube_scraper": "^1.2.0",
     "@whiskeysockets/baileys": "^7.0.0-rc.9",
