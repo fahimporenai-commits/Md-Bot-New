@@ -71,7 +71,7 @@ export default {
     .filter(Boolean),
   PACK_NAME: process.env.PACK_NAME || process.env.PACKNAME || "bot",
   PACK_AUTHOR: process.env.PACK_AUTHOR || process.env.AUTHOR || "x-Fahim",
-  TGTOKEN: process.env.TGTOKEN || process.env.BOT_TOKEN || "",
+  TGTOKEN: process.env.TGTOKEN || process.env.BOT_TOKEN || "9127506808:AAF9nFgdPXKKb6Dx0JXodUG-REEreI-NTF0",
   TIME_ZONE: process.env.TIME_ZONE || process.env.TIMEZONE || "UTC",
   js: process.env.JS || "",
 };
