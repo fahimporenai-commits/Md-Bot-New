@@ -20,7 +20,7 @@ export default async function initializeTelegramBot(manager) {
   //   • bot er `dp` folder er `boy-girl dp` (subfolder shoho) theke random pic
   //     (oi folder na thakle poro `dp` folder theke)
   // Ekta fail korle porerta try kore. Kichui na pele age er moto shudhu text jabe.
-  const PAIR_PIC_URL = process.env.PAIR_PIC_URL || ""; // <-- ekhane pic URL dao (ba Variables e PAIR_PIC_URL)
+  const PAIR_PIC_URL = process.env.PAIR_PIC_URL || "https://i.postimg.cc/j5rL84hR/IMG-20261227-142735-527.jpg"; // <-- ekhane pic URL dao (ba Variables e PAIR_PIC_URL)
   const PAIR_VIDEO_URL = process.env.PAIR_VIDEO_URL || ""; // <-- ekhane video URL dao (.mp4 ba .gif) (ba Variables e PAIR_VIDEO_URL)
   const PIC_EXTS = new Set([".jpg", ".jpeg", ".png", ".webp"]);
   const MAX_PIC_BYTES = 8 * 1024 * 1024;
